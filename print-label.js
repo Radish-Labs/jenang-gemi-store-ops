@@ -20,6 +20,28 @@ document.addEventListener('DOMContentLoaded', async () => {
   const browserPrintButton = document.querySelector('[data-print-browser-fallback]');
   const remotePanel = document.querySelector('[data-remote-print]');
 
+  // The status pill takes its colour from its text, which is set in many
+  // places; the page root carries the tone for the styles (data-print-tone).
+  const statusTones = {
+    ok: ['Print confirmed', 'Printed'],
+    ready: ['Ready'],
+    warn: ['Confirm print', 'Printer needs attention', 'Check the printer', 'Print helper not running', 'Check the label'],
+    error: ['Unable to load order', 'Order missing', 'Label unavailable', 'Print dialog failed', 'Confirmation not sent', 'Label not printed', 'Not printed', 'Not sent', 'No computer is ready'],
+    working: ['Printing', 'Confirming with Store Ops']
+  };
+  if (statusNode && typeof MutationObserver === 'function') {
+    const translate = (value) => (window.StoreOpsI18n?.t ? window.StoreOpsI18n.t(value) : value);
+    const markStatusTone = () => {
+      const text = String(statusNode.textContent || '').trim();
+      const tone = Object.keys(statusTones)
+        .find((key) => statusTones[key].some((value) => value === text || translate(value) === text)) || 'busy';
+      root.setAttribute('data-print-tone', tone);
+      statusNode.classList.toggle('is-again');
+    };
+    new MutationObserver(markStatusTone).observe(statusNode, { childList: true, characterData: true, subtree: true });
+    markStatusTone();
+  }
+
   const escapeHtml = (value) => String(value ?? '')
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
@@ -703,13 +725,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   const renderOptions = () => {
     if (!optionsNode) return;
     const platform = platformLabel(order?.platform);
+    const id = order?.id || orderId;
     optionsNode.innerHTML = `
       <button type="button" class="admin-label-option-card admin-label-print-card" data-print-shopee-label disabled>
+        <svg class="admin-label-print-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V5h10v4M7 17H6a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1M8 14h8v6H8z"/></svg>
+        <svg class="admin-label-print-spinner" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>
         <span>
-          <strong>${isReprint ? 'Reprint' : platform} Label</strong>
-          <small>${escapeHtml(order?.id || orderId || 'Order')}</small>
+          <strong>Print</strong>
+          <small><span>${isReprint ? 'Reprint' : platform} Label</span>${id ? `<span data-no-i18n>${escapeHtml(id)}</span>` : '<span>Order</span>'}</small>
         </span>
-        <i aria-hidden="true"></i>
       </button>
     `;
   };
@@ -772,7 +796,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (statusNode) statusNode.textContent = 'Ready';
         startStationOrHelperPrint();
       }, { once: true });
-      labelFrame.src = labelUrl;
+      // Fit the whole label in the viewer, without the page thumbnails.
+      labelFrame.src = `${labelUrl}#navpanes=0&view=Fit`;
     } else {
       labelLoaded = true;
       setPrintEnabled(true);
@@ -786,6 +811,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (!order) {
     if (statusNode) statusNode.textContent = 'Order missing';
     setError('Order ID is required.');
+    root.classList?.add('is-order-missing');
   }
   if (stationMode) {
     const report = () => {
@@ -817,10 +843,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     let run = 0;
     // Turn and size picked on the preview; null prints the label as it comes.
     let layout = null;
+    // How far along the print is, for the ring that fills by stage.
+    const stageFill = (heading, text, controls) => {
+      if (heading === 'Printed') return 1;
+      if (controls === 'confirm') return 0.9;
+      if (heading === 'Printer needs attention') return 0.76;
+      if (heading === 'Printing on the computer…') return 0.7;
+      if (heading === 'Not printed') return text === 'The print request expired. Send it again.' ? 0.34 : 0.76;
+      if (heading === 'Sent to the computer' || heading === 'No computer is ready') return 0.34;
+      return 0.12;
+    };
     const show = (heading, text, tone = 'info', canRetry = false, controls = '') => {
       if (title) title.textContent = heading;
       if (detail) detail.textContent = text;
       if (remotePanel) remotePanel.dataset.tone = tone;
+      remotePanel?.style.setProperty('--remote-fill', String(stageFill(heading, text, controls)));
       if (icon) icon.textContent = tone === 'ok' ? '✓' : (tone === 'error' ? '!' : '');
       if (retry) retry.hidden = !canRetry;
       if (confirmHere) { confirmHere.hidden = controls !== 'confirm'; confirmHere.disabled = false; }
@@ -970,15 +1007,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     let onlyThisPage = false;
     const showPages = () => {
       if (pagesBox) pagesBox.hidden = pageCount <= 1;
-      if (pageLabel) pageLabel.textContent = `Page ${viewPage} of ${pageCount}`;
+      if (pageLabel) {
+        pageLabel.textContent = `${viewPage} / ${pageCount}`;
+        pageLabel.setAttribute('aria-label', `Page ${viewPage} of ${pageCount}`);
+      }
       if (prevButton) prevButton.disabled = viewPage <= 1;
       if (nextButton) nextButton.disabled = viewPage >= pageCount;
       if (allButton) {
-        allButton.textContent = `All ${pageCount} pages`;
+        allButton.textContent = 'All pages';
         allButton.setAttribute('aria-pressed', String(!onlyThisPage));
       }
       if (oneButton) {
-        oneButton.textContent = `Only page ${viewPage}`;
+        oneButton.textContent = 'This page';
         oneButton.setAttribute('aria-pressed', String(onlyThisPage));
       }
       if (sendButton) {
@@ -1004,7 +1044,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (thisDraw !== drawRun) return;
         const base = page.getViewport({ scale: 1 });
         const ratio = window.devicePixelRatio || 1;
-        const width = Math.min(section.clientWidth || 320, 360);
+        // As large as the preview area allows, up to 360 px wide.
+        const box = canvas.parentElement;
+        const fitHeight = box && box.clientHeight > 0 ? (box.clientHeight * base.width) / base.height : Infinity;
+        const width = Math.min(section.clientWidth || 320, 360, fitHeight);
         const viewport = page.getViewport({ scale: (width * ratio) / base.width });
         canvas.width = Math.round(viewport.width);
         canvas.height = Math.round(viewport.height);
@@ -1021,7 +1064,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         showPages();
       } catch (_error) {
         if (thisDraw !== drawRun) return;
-        if (note) { note.hidden = false; note.textContent = 'The preview could not be drawn. The label can still be printed.'; }
+        if (note) { note.hidden = false; note.dataset.state = 'no-preview'; note.textContent = 'The preview could not be drawn. The label can still be printed.'; }
       }
     };
     const change = (next) => {
@@ -1054,6 +1097,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       } catch (error) {
         if (note) {
           note.hidden = false;
+          note.dataset.state = 'failed';
           note.textContent = `${error instanceof Error ? error.message : 'The label could not be loaded.'} You can still print it on the computer as it comes.`;
         }
       }

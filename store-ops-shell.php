@@ -27,24 +27,85 @@ function jg_store_ops_shell_attr(array $attributes): string
 
 function jg_store_ops_shell_svg(string $name): string
 {
-    $icons = [
-        'order-records' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7M12 7v5l3 2"/></svg>',
-        'invoice-records' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l2 1 2-1 2 1 2-1 2 1 2-1v18l-2-1-2 1-2-1-2 1-2-1-2 1zM9 8h6M9 12h6M9 16h4"/></svg>',
-        'invoice-printer' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6zM17 12h1"/></svg>',
-        'orders' => '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 3v3h6V3M8 11h8M8 15h6"/></svg>',
-        'inventory' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4.4 7.7 12 12l7.6-4.3M12 12v9"/></svg>',
-        'stock-adjust' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>',
-        'returns' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H5l3-3M5 7l3 3M5 7h9a5 5 0 0 1 5 5v1M15 17h4l-3 3M19 17l-3-3M19 17h-9a5 5 0 0 1-5-5v-1"/></svg>',
-        'walk-ins' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg>',
-        'integrations' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12h8M9 7V3M15 7V3M7 7h10v3a5 5 0 0 1-10 0zM12 15v6"/></svg>',
-        'sku-db' => '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>',
-        'phone-app' => '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4"/></svg>',
-        'reprint' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>',
-        'settings' => '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1z"/></svg>',
-        'panel' => '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 4v16"/></svg>',
+    // Store Ops 2.0 icons: rounded, low-detail 2px line icons (stroke set in CSS).
+    $paths = [
+        'orders' => '<path d="M7 6h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3zM4 10.5h16M10 14h4"/>',
+        'order-records' => '<path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM12 8v4l2.5 1.5"/>',
+        'inventory' => '<path d="M12 4 20 8l-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/>',
+        'returns' => '<path d="M9 15l-4-4 4-4M5 11h9a4 4 0 0 1 0 8h-2"/>',
+        'stock-adjust' => '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/>',
+        'sku-db' => '<path d="M4.5 11.2V6.5a2 2 0 0 1 2-2h4.7a2 2 0 0 1 1.4.6l6.8 6.8a2 2 0 0 1 0 2.8l-4.7 4.7a2 2 0 0 1-2.8 0l-6.8-6.8a2 2 0 0 1-.6-1.4zM8.5 8.5h.01"/>',
+        'walk-ins' => '<path d="M6 8h12l-1 11a1.5 1.5 0 0 1-1.5 1.4h-7A1.5 1.5 0 0 1 7 19zM9 8V7a3 3 0 0 1 6 0v1"/>',
+        'invoice-printer' => '<path d="M7 9V5h10v4M7 17H6a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1M8 14h8v6H8z"/>',
+        'invoice-records' => '<path d="M6 4h12v16l-3-2-3 2-3-2-3 2zM9 9h6M9 13h4"/>',
+        'integrations' => '<path d="M10 14l4-4M8.5 11.5 7 13a3 3 0 0 0 4.2 4.2l1.5-1.5M15.5 12.5 17 11a3 3 0 0 0-4.2-4.2l-1.5 1.5"/>',
+        'phone-app' => '<path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2"/>',
+        'reprint' => '<path d="M19 12a7 7 0 1 1-2-4.9M19 5v3.5h-3.5"/>',
+        'settings' => '<path d="M10.6 3.6a2.8 2.8 0 0 1 2.8 0l5 2.9a2.8 2.8 0 0 1 1.4 2.4v5.8a2.8 2.8 0 0 1-1.4 2.4l-5 2.9a2.8 2.8 0 0 1-2.8 0l-5-2.9a2.8 2.8 0 0 1-1.4-2.4V8.9a2.8 2.8 0 0 1 1.4-2.4zM14.5 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/>',
+        'panel' => '<rect x="4" y="5" width="16" height="14" rx="3.5"/><path d="M9.5 5v14"/><path class="admin-store-panel-chevron" d="M16 10l-2 2 2 2"/>',
+        'moon' => '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+        'sun' => '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+        'globe' => '<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 12h17M12 3c2.4 2.6 3.6 5.6 3.6 9s-1.2 6.4-3.6 9c-2.4-2.6-3.6-5.6-3.6-9S9.6 5.6 12 3z"/>',
+        'printer' => '<path d="M7 9V5h10v4M7 17H6a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1M8 14h8v6H8z"/>',
+        'logout' => '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/>',
+        'team' => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+        'close' => '<path d="M6 6l12 12M18 6 6 18"/>',
+        'back' => '<path d="m15 18-6-6 6-6"/>',
+        'plus' => '<path d="M12 5v14M5 12h14"/>',
+        'check' => '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+        'chevron' => '<path d="m9 18 6-6-6-6"/>',
     ];
 
-    return $icons[$name] ?? $icons['panel'];
+    return '<svg viewBox="0 0 24 24" aria-hidden="true">' . ($paths[$name] ?? $paths['panel']) . '</svg>';
+}
+
+/**
+ * The script for the 2.0 shell controls (top-bar theme switch, Settings >
+ * Language, the sidebar's gliding hover), loaded from the sidebar on every page.
+ */
+function jg_store_ops_shell_ui_script(string $rootPrefix): string
+{
+    $version = (string) @filemtime(__DIR__ . '/redesign/shell.js');
+
+    return '<script src="' . htmlspecialchars($rootPrefix . 'redesign/shell.js?v=' . urlencode($version ?: '1'), ENT_QUOTES, 'UTF-8') . '" defer></script>';
+}
+
+/**
+ * Phones: the floating bottom dock (Orders, Reprint, Settings, Menu) that
+ * replaces the drawer. It sits inside the sidebar, which becomes the Menu page
+ * on phones; redesign/shell.js wires the buttons to the existing handlers.
+ * On the Orders board Reprint opens the board's Reprint flow
+ * ([data-open-reprint]); elsewhere it goes where the drawer's Reprint goes.
+ */
+function jg_store_ops_phone_dock(string $rootPrefix, string $active, bool $onBoard): string
+{
+    $icon = static fn(string $path): string => '<span class="admin-phone-dock-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="' . $path . '"/></svg></span>';
+    $orders = $icon('M7 6h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3zM4 10.5h16M10 14h4');
+    $reprint = $icon('M5 12a7 7 0 1 0 2-4.9M5 5v3.5h3.5');
+    $settings = $icon('M10.6 3.6a2.8 2.8 0 0 1 2.8 0l5 2.9a2.8 2.8 0 0 1 1.4 2.4v5.8a2.8 2.8 0 0 1-1.4 2.4l-5 2.9a2.8 2.8 0 0 1-2.8 0l-5-2.9a2.8 2.8 0 0 1-1.4-2.4V8.9a2.8 2.8 0 0 1 1.4-2.4zM14.5 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z');
+    $menu = $icon('M6.5 4.5h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2zM15.5 4.5h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2zM6.5 13.5h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2zM15.5 13.5h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z');
+    $href = static fn(string $path): string => htmlspecialchars($rootPrefix . $path, ENT_QUOTES, 'UTF-8');
+    $on = static fn(string $key): string => $key === $active ? ' is-active' : '';
+
+    $html = '<nav class="admin-phone-dock" data-phone-dock data-phone-dock-default="' . htmlspecialchars($active, ENT_QUOTES, 'UTF-8') . '" aria-label="Main navigation">';
+    $html .= '<a class="admin-phone-dock-item' . $on('orders') . '" href="' . $href('dashboard/') . '" data-phone-dock-orders' . ($active === 'orders' ? ' aria-current="page"' : '') . '>' . $orders . '<span>Orders</span></a>';
+    $html .= $onBoard
+        ? '<button type="button" class="admin-phone-dock-item' . $on('reprint') . '" data-phone-dock-reprint data-open-reprint>' . $reprint . '<span>Reprint</span></button>'
+        : '<a class="admin-phone-dock-item' . $on('reprint') . '" href="' . $href('dashboard/print-label/') . '" data-phone-dock-reprint>' . $reprint . '<span>Reprint</span></a>';
+    $html .= '<button type="button" class="admin-phone-dock-item' . $on('settings') . '" data-phone-dock-settings>' . $settings . '<span>Settings</span></button>';
+    $html .= '<button type="button" class="admin-phone-dock-item' . $on('menu') . '" data-phone-dock-menu aria-controls="store-navigation" aria-expanded="false">' . $menu . '<span>Menu</span></button>';
+    $html .= '</nav>';
+
+    return $html;
+}
+
+/** Top-bar button that flips between the dark and light theme. */
+function jg_store_ops_theme_toggle(): string
+{
+    return '<button type="button" class="admin-store-theme-toggle" data-store-theme-toggle aria-label="Switch to light theme" title="Switch to light theme">'
+        . '<span class="admin-store-theme-moon">' . jg_store_ops_shell_svg('moon') . '</span>'
+        . '<span class="admin-store-theme-sun">' . jg_store_ops_shell_svg('sun') . '</span>'
+        . '</button>';
 }
 
 function jg_store_ops_shell_nav_items(string $rootPrefix): array
@@ -96,24 +157,21 @@ function jg_store_ops_account_menu(array $employee, string $rootPrefix): void
             <section class="admin-modal-card admin-account-card" role="dialog" aria-modal="true" aria-labelledby="account-menu-title">
                 <div class="admin-account-who">
                     <span class="admin-store-profile-avatar" aria-hidden="true"><?php echo $initial; ?></span>
-                    <div>
-                        <small>Signed in as</small>
-                        <strong id="account-menu-title"><?php echo $name; ?></strong>
-                        <span><?php echo $id; ?></span>
-                    </div>
+                    <strong id="account-menu-title" data-no-i18n><?php echo $name; ?></strong>
+                    <span>Signed in as <code data-no-i18n><?php echo $id; ?></code></span>
                 </div>
                 <a class="admin-primary-btn admin-account-logout" href="<?php echo $logout; ?>">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>
+                    <?php echo jg_store_ops_shell_svg('logout'); ?>
                     Log out
                 </a>
-                <p class="admin-account-note">Then choose any account to sign in. This device stays signed in for 30 days until you log out.</p>
+                <p class="admin-account-note"><span class="admin-account-note-switch">Then choose any account to sign in.</span> This device stays signed in for 30 days until you log out.</p>
                 <?php if (!empty($employee['can_manage'])): ?>
                     <button type="button" class="admin-ghost-btn" data-open-team>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>
+                        <?php echo jg_store_ops_shell_svg('team'); ?>
                         Team accounts
                     </button>
                 <?php endif; ?>
-                <button type="button" class="admin-ghost-btn" data-close-account-menu>Cancel</button>
+                <button type="button" class="admin-ghost-btn admin-account-cancel" data-close-account-menu>Cancel</button>
             </section>
         </div>
         <?php if (!empty($employee['can_manage'])): ?>
@@ -138,18 +196,18 @@ function jg_store_ops_team_modal(string $rootPrefix): void
             <section class="admin-modal-card admin-team-card" role="dialog" aria-modal="true" aria-labelledby="team-title">
                 <header class="admin-team-head">
                     <button type="button" class="admin-team-back" data-team-back aria-label="Back to the team" hidden>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                        <?php echo jg_store_ops_shell_svg('back'); ?>
                     </button>
                     <h3 id="team-title" data-team-title>Team accounts</h3>
                     <button type="button" class="admin-team-close" data-close-team aria-label="Close">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                        <?php echo jg_store_ops_shell_svg('close'); ?>
                     </button>
                 </header>
 
                 <div class="admin-team-view" data-team-list-view>
                     <div class="admin-team-list" data-team-list><p class="admin-team-empty">Loading…</p></div>
                     <button type="button" class="admin-primary-btn admin-team-add" data-team-add>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                        <?php echo jg_store_ops_shell_svg('plus'); ?>
                         Add person
                     </button>
                 </div>
@@ -158,7 +216,7 @@ function jg_store_ops_team_modal(string $rootPrefix): void
                     <div class="admin-team-person" data-team-person hidden>
                         <span class="admin-store-profile-avatar" data-team-person-initial aria-hidden="true"></span>
                         <div>
-                            <strong data-team-person-name></strong>
+                            <strong data-team-person-name data-no-i18n></strong>
                             <span data-team-person-id></span>
                         </div>
                     </div>
@@ -199,9 +257,9 @@ function jg_store_ops_shell_open(array $options = []): void
     $GLOBALS['jg_store_ops_shell_root_prefix'] = $rootPrefix;
     $active = (string) ($options['active'] ?? '');
     $title = (string) ($options['title'] ?? 'Store Ops');
-    $eyebrow = (string) ($options['eyebrow'] ?? 'Store Ops');
+    // 'eyebrow' is still accepted from the pages but no longer shown (2.0 has no kickers).
     $description = (string) ($options['description'] ?? '');
-    $indicator = (string) ($options['indicator'] ?? '');
+    // 'indicator' is still accepted too; the 2.0 top bar shows the title only.
     $appClass = trim('admin-store-home admin-store-shell ' . (string) ($options['app_class'] ?? ''));
     $appAttributes = is_array($options['app_attributes'] ?? null) ? $options['app_attributes'] : [];
     $employee = jg_store_ops_shell_employee();
@@ -259,13 +317,14 @@ function jg_store_ops_shell_open(array $options = []): void
                     <span>Reprint</span>
                 </a>
                 <script src="<?php echo htmlspecialchars($rootPrefix . 'phone-app-install.js?v=' . urlencode((string) @filemtime(__DIR__ . '/phone-app-install.js')), ENT_QUOTES, 'UTF-8'); ?>" defer></script>
+                <?php echo jg_store_ops_shell_ui_script($rootPrefix); ?>
             </div>
 
             <footer class="admin-store-sidebar-footer">
                 <button type="button" class="admin-store-sidebar-profile" data-open-account-menu aria-label="Account: log out or switch" title="Account">
                         <span class="admin-store-profile-avatar"><?php echo htmlspecialchars($employee['initial'], ENT_QUOTES, 'UTF-8'); ?></span>
                         <span class="admin-store-profile-copy">
-                            <strong><?php echo htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8'); ?></strong>
+                            <strong data-no-i18n><?php echo htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8'); ?></strong>
                             <small>Operator</small>
                         </span>
                     </button>
@@ -275,6 +334,7 @@ function jg_store_ops_shell_open(array $options = []): void
                 </button>
                 <p class="admin-sidebar-build">Build <?php echo htmlspecialchars(JG_STORE_OPS_BUILD, ENT_QUOTES, 'UTF-8'); ?></p>
             </footer>
+            <?php echo jg_store_ops_phone_dock($rootPrefix, 'none', false); ?>
         </aside>
 
         <div class="admin-store-workspace">
@@ -283,18 +343,13 @@ function jg_store_ops_shell_open(array $options = []): void
                     <?php echo jg_store_ops_shell_svg('panel'); ?>
                 </button>
                 <section class="admin-store-page-title">
-                    <?php if ($eyebrow !== ''): ?>
-                        <span><?php echo htmlspecialchars($eyebrow, ENT_QUOTES, 'UTF-8'); ?></span>
-                    <?php endif; ?>
                     <h1><?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></h1>
                     <?php if ($description !== ''): ?>
                         <p><?php echo htmlspecialchars($description, ENT_QUOTES, 'UTF-8'); ?></p>
                     <?php endif; ?>
                 </section>
                 <div class="admin-topbar-actions">
-                    <?php if ($indicator !== ''): ?>
-                        <div class="admin-view-indicator"><?php echo htmlspecialchars($indicator, ENT_QUOTES, 'UTF-8'); ?></div>
-                    <?php endif; ?>
+                    <?php echo jg_store_ops_theme_toggle(); ?>
                     <button type="button" class="admin-store-header-profile" data-open-account-menu aria-label="Account: log out or switch" title="Account">
                             <span class="admin-store-profile-avatar"><?php echo htmlspecialchars($employee['initial'], ENT_QUOTES, 'UTF-8'); ?></span>
                             <span class="admin-store-profile-copy">
@@ -353,11 +408,50 @@ function jg_store_ops_mobile_scanner_settings_section(string $rootPrefix): void
     <?php
 }
 
-function jg_store_ops_print_helper_settings_tab(): void
+/**
+ * Settings > Language: English or Bahasa Indonesia (redesign/i18n.js). Both
+ * Settings variants (the Orders page and the shared shell) list it just before
+ * Label printer, so the print-helper tab and panel functions print it first.
+ */
+function jg_store_ops_language_settings_tab(): void
 {
     ?>
+                        <button type="button" class="admin-settings-tab" data-settings-tab="language" aria-selected="false">
+                            <span class="admin-settings-tab-icon" aria-hidden="true"><?php echo jg_store_ops_shell_svg('globe'); ?></span>
+                            <span><strong>Language</strong><small>Interface language</small></span>
+                            <svg class="admin-settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                        </button>
+    <?php
+}
+
+function jg_store_ops_language_settings_panel(): void
+{
+    $languages = [
+        ['en', 'English', 'English'],
+        ['id', 'Bahasa Indonesia', 'Indonesian'],
+    ];
+    ?>
+                        <section class="admin-settings-panel" data-settings-panel="language" data-language-panel hidden>
+                            <div class="admin-language-grid" role="group" aria-label="Interface language">
+                                <?php foreach ($languages as [$code, $name, $english]): ?>
+                                    <button type="button" class="admin-language-option" data-language-option="<?php echo $code; ?>" aria-pressed="false">
+                                        <span class="admin-language-code" aria-hidden="true" data-no-i18n><?php echo strtoupper($code); ?></span>
+                                        <span class="admin-language-copy"><strong data-no-i18n><?php echo $name; ?></strong><small><?php echo $english; ?></small></span>
+                                        <span class="admin-language-check" aria-hidden="true"><?php echo jg_store_ops_shell_svg('check'); ?></span>
+                                    </button>
+                                <?php endforeach; ?>
+                            </div>
+                            <p class="admin-language-note">Order data, product names and SKUs stay as they are.</p>
+                        </section>
+    <?php
+}
+
+function jg_store_ops_print_helper_settings_tab(): void
+{
+    jg_store_ops_language_settings_tab();
+    ?>
                         <button type="button" class="admin-settings-tab" data-settings-tab="printer" aria-selected="false">
-                            <span class="admin-settings-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg></span>
+                            <span class="admin-settings-tab-icon" aria-hidden="true"><?php echo jg_store_ops_shell_svg('printer'); ?></span>
                             <span><strong>Label printer</strong><small>Automatic printing</small></span>
                             <svg class="admin-settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                         </button>
@@ -367,6 +461,7 @@ function jg_store_ops_print_helper_settings_tab(): void
 function jg_store_ops_print_helper_settings_panel(string $rootPrefix): void
 {
     $printHelperJsVersion = (string) @filemtime(__DIR__ . '/print-helper.js');
+    jg_store_ops_language_settings_panel();
     ?>
                         <section class="admin-settings-panel" data-settings-panel="printer" data-print-helper-panel hidden>
                             <div class="admin-settings-section-head">
@@ -446,7 +541,7 @@ function jg_store_ops_shell_close(): void
 
                     <nav class="admin-settings-nav" aria-label="Settings sections">
                         <button type="button" class="admin-settings-tab is-active" data-settings-tab="scanner" aria-selected="true">
-                            <span class="admin-settings-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M7 12h10M8 9h1M11 9h2M15 9h1M8 15h2M12 15h1M15 15h1"/></svg></span>
+                            <span class="admin-settings-tab-icon" aria-hidden="true"><?php echo jg_store_ops_shell_svg('stock-adjust'); ?></span>
                             <span><strong>Scanner</strong><small>USB-COM setup</small></span>
                             <svg class="admin-settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                         </button>

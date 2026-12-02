@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/auth-runtime.php';
 require __DIR__ . '/login-identity.php';
+require_once __DIR__ . '/store-ops-version.php';
 
 function jg_admin_login_return_path(mixed $value): string
 {
@@ -59,22 +60,33 @@ $adminCssVersion = (string) @filemtime(__DIR__ . '/admin.css');
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
     <link rel="stylesheet" href="./admin.css?v=<?php echo urlencode($adminCssVersion ?: '1'); ?>">
+    <?php require __DIR__ . '/store-redesign-head.php'; ?>
 </head>
 <body class="admin-body is-login">
     <main class="admin-login-shell">
         <section class="admin-login-card">
             <div class="admin-login-brand">
-                <span class="admin-chip">Store Ops Access</span>
+                <span class="admin-login-mark" aria-hidden="true">
+                    <svg viewBox="0 0 1500 1500"><defs><clipPath id="admin-login-mark-clip"><path d="M750 0 1394.5 375v750L750 1500 105.5 1125V375z"/></clipPath></defs><path d="M750 0 1394.5 375v750L750 1500 105.5 1125V375z" clip-path="url(#admin-login-mark-clip)" stroke-width="150"/><path d="M145 399 750 750M750 750v702M1350 399 750 750M1052 205 431 564" stroke-width="75"/></svg>
+                </span>
                 <h1>Jenang Gemi Store Ops</h1>
-                <p>Secure access to SKU, inventory, order, and integration operations for `store.jenanggemi.com`.</p>
             </div>
             <form method="post" class="admin-login-form" autocomplete="on" data-employee-login-form>
                 <input type="hidden" name="return_to" value="<?php echo htmlspecialchars(ltrim($returnPath, './'), ENT_QUOTES, 'UTF-8'); ?>">
                 <?php if (($_GET['reason'] ?? '') === 'auth_required'): ?>
-                    <p class="admin-login-error">Your Store Ops session needs to be renewed before starting an order.</p>
+                    <p class="admin-login-error admin-login-notice" role="alert">Your Store Ops session needs to be renewed before starting an order.</p>
                 <?php endif; ?>
                 <?php if ($employeeProfiles !== []): ?>
+                    <?php
+                    $selectedTileExists = false;
+                    foreach ($employeeProfiles as $employee) {
+                        if ((string) ($employee['id'] ?? '') === $selectedEmployeeId) {
+                            $selectedTileExists = true;
+                        }
+                    }
+                    ?>
                     <div class="admin-employee-login-grid" role="radiogroup" aria-label="Employee profile">
+                        <i class="admin-employee-login-ring" data-employee-login-ring aria-hidden="true"></i>
                         <?php foreach ($employeeProfiles as $index => $employee): ?>
                             <?php
                             $employeeId = (string) ($employee['id'] ?? '');
@@ -87,30 +99,48 @@ $adminCssVersion = (string) @filemtime(__DIR__ . '/admin.css');
                                 data-employee-login-id="<?php echo htmlspecialchars($employeeId, ENT_QUOTES, 'UTF-8'); ?>"
                                 data-employee-login-name="<?php echo htmlspecialchars($employeeName, ENT_QUOTES, 'UTF-8'); ?>"
                                 aria-pressed="<?php echo $isSelected ? 'true' : 'false'; ?>"
+                                style="--tile-index: <?php echo (int) $index; ?>"
                             >
-                                <span><?php echo htmlspecialchars(substr($employeeName, 0, 1), ENT_QUOTES, 'UTF-8'); ?></span>
-                                <strong><?php echo htmlspecialchars($employeeName, ENT_QUOTES, 'UTF-8'); ?></strong>
+                                <span aria-hidden="true"><?php echo htmlspecialchars(substr($employeeName, 0, 1), ENT_QUOTES, 'UTF-8'); ?></span>
+                                <strong data-no-i18n><?php echo htmlspecialchars($employeeName, ENT_QUOTES, 'UTF-8'); ?></strong>
                             </button>
                         <?php endforeach; ?>
                     </div>
                     <input type="hidden" name="employee_id" data-employee-id-input value="<?php echo htmlspecialchars($selectedEmployeeId, ENT_QUOTES, 'UTF-8'); ?>">
-                    <label for="username">Account</label>
-                    <input id="username" name="username" type="text" data-employee-username-input autocomplete="username" autocapitalize="none" spellcheck="false" required value="<?php echo htmlspecialchars($selectedEmployeeId, ENT_QUOTES, 'UTF-8'); ?>">
-                    <label for="admin_code">PIN or Password</label>
-                    <input id="admin_code" name="admin_code" type="password" inputmode="numeric" placeholder="Enter PIN or saved password" autocomplete="current-password" required autofocus>
+                    <div class="admin-login-account<?php echo $selectedTileExists ? ' is-collapsed' : ''; ?>" id="login-account" data-login-account>
+                        <label for="username">Account</label>
+                        <input id="username" name="username" type="text" data-employee-username-input autocomplete="username" autocapitalize="none" spellcheck="false" required value="<?php echo htmlspecialchars($selectedEmployeeId, ENT_QUOTES, 'UTF-8'); ?>" data-no-i18n>
+                    </div>
+                    <div class="admin-login-pin">
+                        <label for="admin_code">PIN or Password</label>
+                        <input id="admin_code" name="admin_code" type="password" inputmode="numeric" placeholder="PIN or password" autocomplete="current-password" required autofocus>
+                        <button type="submit" class="admin-primary-btn admin-login-go" aria-label="Access Store Ops" title="Access Store Ops">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </button>
+                    </div>
                 <?php else: ?>
                     <input type="hidden" name="employee_id" value="">
-                    <label for="username">Account</label>
-                    <input id="username" name="username" type="text" autocomplete="username" value="Store Admin" readonly>
-                    <label for="admin_code">Security Code</label>
-                    <input id="admin_code" name="admin_code" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="Enter 6-digit security code" autocomplete="current-password" required autofocus>
+                    <div class="admin-login-account">
+                        <label for="username">Account</label>
+                        <input id="username" name="username" type="text" autocomplete="username" value="Store Admin" readonly>
+                    </div>
+                    <div class="admin-login-pin">
+                        <label for="admin_code">Security Code</label>
+                        <input id="admin_code" name="admin_code" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="Enter 6-digit security code" autocomplete="current-password" required autofocus>
+                        <button type="submit" class="admin-primary-btn admin-login-go" aria-label="Access Store Ops" title="Access Store Ops">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </button>
+                    </div>
                 <?php endif; ?>
                 <?php if ($hasError): ?>
-                    <p class="admin-login-error">PIN atau security code tidak valid.</p>
+                    <p class="admin-login-error" role="alert">PIN atau security code tidak valid.</p>
                 <?php endif; ?>
-                <button type="submit" class="admin-primary-btn">Access Store Ops</button>
+                <?php if ($employeeProfiles !== []): ?>
+                    <button type="button" class="admin-login-account-toggle" data-login-account-toggle aria-controls="login-account" aria-expanded="<?php echo $selectedTileExists ? 'false' : 'true'; ?>"><?php echo $selectedTileExists ? 'Use another account ID' : 'Hide account ID'; ?></button>
+                <?php endif; ?>
             </form>
         </section>
+        <p class="admin-login-build">Build <?php echo htmlspecialchars(JG_STORE_OPS_BUILD, ENT_QUOTES, 'UTF-8'); ?></p>
     </main>
     <script src="./login.js?v=<?php echo urlencode((string) @filemtime(__DIR__ . '/login.js')); ?>" defer></script>
 </body>

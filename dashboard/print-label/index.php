@@ -26,6 +26,7 @@ $labelReshapeJsVersion = (string) @filemtime(dirname(__DIR__, 2) . '/label-resha
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
     <link rel="stylesheet" href="../../admin.css?v=<?php echo urlencode($adminCssVersion ?: '1'); ?>">
+    <?php require dirname(__DIR__, 2) . '/store-redesign-head.php'; ?>
 </head>
 <body class="admin-body is-dashboard is-store-home">
     <?php
@@ -33,9 +34,9 @@ $labelReshapeJsVersion = (string) @filemtime(dirname(__DIR__, 2) . '/label-resha
         'root_prefix' => '../../',
         'active' => 'orders',
         'title' => 'Print Shipping Label',
-        'eyebrow' => 'Store Ops',
+        'eyebrow' => '',
         'description' => 'Select and print the label format for the active order.',
-        'indicator' => 'Order',
+        'indicator' => '',
         'app_class' => 'admin-print-label-page',
         'app_attributes' => [
             'data-print-label-page' => true,
@@ -46,16 +47,17 @@ $labelReshapeJsVersion = (string) @filemtime(dirname(__DIR__, 2) . '/label-resha
         <main class="admin-print-page-layout">
             <section class="admin-panel admin-print-page-card">
                 <div class="admin-scan-head">
+                    <a class="admin-task-close" href="../" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></a>
                     <div>
-                        <span class="admin-panel-kicker">Shipping Label</span>
-                        <h3>Print shipping label</h3>
+                        <h3><span class="admin-print-title-check">Check the label</span><span class="admin-print-title-print">Print label</span></h3>
                         <span class="admin-panel-meta" data-print-order-id>Order</span>
                     </div>
-                    <span class="admin-status-badge" data-print-status>Loading</span>
+                    <span class="admin-status-badge admin-print-status" role="status" aria-live="polite"><span data-print-status>Loading</span></span>
                 </div>
                 <p class="admin-form-error" data-print-error hidden></p>
                 <div class="admin-label-option-grid" data-label-options></div>
                 <div class="admin-label-preview" data-label-preview hidden>
+                    <span class="admin-label-loading" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
                     <div class="admin-label-frame-shell">
                         <iframe class="admin-shopee-label-frame" data-label-frame title="Shipping label"></iframe>
                         <button
@@ -77,6 +79,7 @@ $labelReshapeJsVersion = (string) @filemtime(dirname(__DIR__, 2) . '/label-resha
                     <button type="button" class="admin-primary-btn admin-print-success-btn" data-confirm-label-printed>Printed successfully</button>
                 </section>
                 <section class="admin-label-print-done" data-print-done aria-live="polite" hidden>
+                    <span class="admin-label-print-done-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
                     <strong>Label printed</strong>
                     <button type="button" class="admin-ghost-btn" data-print-again>Print again</button>
                 </section>
@@ -112,7 +115,11 @@ $labelReshapeJsVersion = (string) @filemtime(dirname(__DIR__, 2) . '/label-resha
                     <button type="button" class="admin-primary-btn admin-remote-layout-send" data-remote-layout-send>Print on computer</button>
                 </section>
                 <section class="admin-remote-print" data-remote-print aria-live="polite" hidden>
-                    <span class="admin-remote-print-icon" data-remote-print-icon aria-hidden="true"></span>
+                    <span class="admin-remote-print-dial" aria-hidden="true">
+                        <svg viewBox="0 0 188 188"><circle class="admin-remote-print-track" cx="94" cy="94" r="89"/><circle class="admin-remote-print-arc" cx="94" cy="94" r="89" transform="rotate(-90 94 94)"/></svg>
+                        <i class="admin-remote-print-head"></i>
+                        <span class="admin-remote-print-icon" data-remote-print-icon aria-hidden="true"></span>
+                    </span>
                     <strong data-remote-print-title>Sending to the computer…</strong>
                     <p data-remote-print-detail>The label prints on the packing computer.</p>
                     <div class="admin-remote-print-actions">

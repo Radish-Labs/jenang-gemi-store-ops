@@ -105,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const currency = revenue.currency || 'IDR';
     const rows = items.length ? items.map((item) => `
       <tr>
-        <td><strong>${escapeHtml(item.name || item.sku || 'Order item')}</strong><small>${escapeHtml(item.sku || '')}</small></td>
+        <td><strong${item.name || item.sku ? ' data-no-i18n' : ''}>${escapeHtml(item.name || item.sku || 'Order item')}</strong><small data-no-i18n>${escapeHtml(item.sku || '')}</small></td>
         <td>${escapeHtml(formatQuantity(item.quantity))}</td>
         <td>${escapeHtml(formatCurrency(item.unit_price, currency))}</td>
         <td>${escapeHtml(formatCurrency(item.line_total, currency))}</td>
@@ -117,16 +117,16 @@ document.addEventListener('DOMContentLoaded', () => {
         <header>
           <div>
             <span>${escapeHtml(source.label || 'Order')}</span>
-            <h3>${escapeHtml(order.order_id || '')}</h3>
+            <h3 data-no-i18n>${escapeHtml(order.order_id || '')}</h3>
           </div>
           <button type="button" class="admin-primary-btn" data-print-universal-invoice>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V4h10v4M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v6H7zM17 12h.01"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V5h10v4M7 17H6a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1M8 14h8v6H8z"/></svg>
             <span>Print Invoice</span>
           </button>
         </header>
         <section class="admin-invoice-order-meta">
-          <div><span>Customer</span><strong>${escapeHtml(orderCustomerLabel(order))}</strong></div>
-          <div><span>Phone</span><strong>${escapeHtml(customer.phone || '-')}</strong></div>
+          <div><span>Customer</span><strong${orderCustomerLabel(order) !== 'Customer' ? ' data-no-i18n' : ''}>${escapeHtml(orderCustomerLabel(order))}</strong></div>
+          <div><span>Phone</span><strong data-no-i18n>${escapeHtml(customer.phone || '-')}</strong></div>
           <div><span>Status</span><strong>${escapeHtml(order.status || '-')}</strong></div>
           <div><span>Total</span><strong>${escapeHtml(formatCurrency(revenue.total || revenue.gross || 0, currency))}</strong></div>
         </section>
@@ -154,18 +154,19 @@ document.addEventListener('DOMContentLoaded', () => {
     profileResults.innerHTML = profiles.map((profile) => {
       const customer = profile.customer || {};
       const orders = Array.isArray(profile.orders) ? profile.orders : [];
+      const profileName = customer.name || customer.username || customer.phone || customer.address || '';
       return `
         <article class="admin-profile-result">
           <header>
             <div>
-              <strong>${escapeHtml(customer.name || customer.username || customer.phone || customer.address || 'Customer')}</strong>
+              <strong${profileName ? ' data-no-i18n' : ''}>${escapeHtml(profileName || 'Customer')}</strong>
               <span>${escapeHtml(profile.order_count || orders.length)} order${Number(profile.order_count || orders.length) === 1 ? '' : 's'} · ${escapeHtml(formatCurrency(profile.total_revenue || 0))}</span>
             </div>
           </header>
           <div class="admin-profile-order-list">
             ${orders.map((order) => `
               <button type="button" class="admin-profile-order-row" data-profile-order-id="${escapeHtml(order.order_id || '')}">
-                <span><strong>${escapeHtml(order.order_id || '')}</strong><small>${escapeHtml(order.source?.label || '')}</small></span>
+                <span><strong data-no-i18n>${escapeHtml(order.order_id || '')}</strong><small>${escapeHtml(order.source?.label || '')}</small></span>
                 <span>${escapeHtml(formatCurrency(order.total || 0, order.currency || 'IDR'))}</span>
               </button>
             `).join('')}
@@ -181,7 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const formData = new FormData(orderForm);
     const orderId = String(formData.get('order_id') || '').trim();
     if (!orderId) return;
-    if (orderPreview) orderPreview.innerHTML = '<p class="admin-empty">Loading order.</p>';
+    if (orderPreview) orderPreview.innerHTML = '<p class="admin-empty is-loading">Loading order.</p>';
     try {
       await lookupOrder(orderId);
     } catch (error) {
@@ -197,7 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const formData = new FormData(profileForm);
     const query = String(formData.get('query') || '').trim();
     if (!query) return;
-    if (profileResults) profileResults.innerHTML = '<p class="admin-empty">Searching orders.</p>';
+    if (profileResults) profileResults.innerHTML = '<p class="admin-empty is-loading">Searching orders.</p>';
     try {
       const payload = await requestJson(`${lookupEndpoint}?${new URLSearchParams({ action: 'profile_search', query }).toString()}`, 'Profile search failed.');
       renderProfiles(Array.isArray(payload.profiles) ? payload.profiles : []);
@@ -233,7 +234,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (initialOrderId) {
     const input = orderForm?.querySelector('input[name="order_id"]');
     if (input instanceof HTMLInputElement) input.value = initialOrderId;
-    if (orderPreview) orderPreview.innerHTML = '<p class="admin-empty">Loading order.</p>';
+    if (orderPreview) orderPreview.innerHTML = '<p class="admin-empty is-loading">Loading order.</p>';
     lookupOrder(initialOrderId)
       .then(() => {
         if (initialParams.get('print') === '1') return printActiveOrder();

@@ -33,6 +33,7 @@ $currentEmployeeInitial = strtoupper(substr(trim($currentEmployeeName), 0, 1)) ?
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
     <link rel="stylesheet" href="../admin.css?v=<?php echo urlencode($adminCssVersion ?: '1'); ?>">
+    <?php require dirname(__DIR__) . '/store-redesign-head.php'; ?>
     <link rel="apple-touch-icon" href="../mobile-scanner/icons/icon-180.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Store Ops">
@@ -52,7 +53,7 @@ $currentEmployeeInitial = strtoupper(substr(trim($currentEmployeeName), 0, 1)) ?
         <aside class="admin-store-sidebar" data-store-sidebar id="store-navigation">
             <header class="admin-store-sidebar-head">
                 <button type="button" class="admin-store-sidebar-toggle" data-store-sidebar-toggle aria-controls="store-navigation" aria-expanded="true" title="Collapse navigation">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 4v16"/></svg>
+                    <?php echo jg_store_ops_shell_svg('panel'); ?>
                 </button>
                 <span class="admin-store-sidebar-brand-copy">
                     <strong>Store Ops</strong>
@@ -76,38 +77,44 @@ $currentEmployeeInitial = strtoupper(substr(trim($currentEmployeeName), 0, 1)) ?
 
             <div class="admin-store-sidebar-tools">
                 <button type="button" class="admin-store-nav-item admin-store-app-promo" data-open-phone-app title="New: get the phone app">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4"/></svg>
+                    <?php echo jg_store_ops_shell_svg('phone-app'); ?>
                     <span class="admin-store-app-promo-copy"><strong>New: Phone app</strong><small>Orders on your phone</small></span>
                     <i class="admin-store-app-promo-dot" aria-hidden="true"></i>
                 </button>
                 <button type="button" class="admin-store-nav-item" data-open-reprint title="Reprint label">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>
+                    <?php echo jg_store_ops_shell_svg('reprint'); ?>
                     <span>Reprint</span>
                 </button>
                 <script src="../phone-app-install.js?v=<?php echo urlencode((string) @filemtime(dirname(__DIR__) . '/phone-app-install.js')); ?>" defer></script>
+                <?php echo jg_store_ops_shell_ui_script('../'); ?>
             </div>
 
             <footer class="admin-store-sidebar-footer">
                 <button type="button" class="admin-store-sidebar-profile" data-open-account-menu aria-label="Account: log out or switch" title="Account">
                         <span class="admin-store-profile-avatar"><?php echo htmlspecialchars($currentEmployeeInitial, ENT_QUOTES, 'UTF-8'); ?></span>
                         <span class="admin-store-profile-copy">
-                            <strong><?php echo htmlspecialchars($currentEmployeeName, ENT_QUOTES, 'UTF-8'); ?></strong>
+                            <strong data-no-i18n><?php echo htmlspecialchars($currentEmployeeName, ENT_QUOTES, 'UTF-8'); ?></strong>
                             <small>Operator</small>
                         </span>
                     </button>
                 <button type="button" class="admin-store-nav-item admin-store-settings-launch" data-open-store-settings title="Settings">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1z"/></svg>
+                    <?php echo jg_store_ops_shell_svg('settings'); ?>
                     <span>Settings</span>
                 </button>
                 <p class="admin-sidebar-build">Build <?php echo htmlspecialchars(JG_STORE_OPS_BUILD, ENT_QUOTES, 'UTF-8'); ?></p>
             </footer>
+            <?php echo jg_store_ops_phone_dock('../', 'orders', true); ?>
         </aside>
 
         <div class="admin-store-workspace">
             <header class="admin-topbar admin-store-topbar">
                 <button type="button" class="admin-store-mobile-menu" data-store-sidebar-toggle aria-controls="store-navigation" aria-expanded="true" aria-label="Open navigation">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 4v16"/></svg>
+                    <?php echo jg_store_ops_shell_svg('panel'); ?>
                 </button>
+                <section class="admin-store-page-title admin-store-orders-title">
+                    <h1>Orders</h1>
+                    <span class="admin-store-orders-listed"><b data-store-listed-mirror>0</b> listed</span>
+                </section>
                 <section class="admin-store-command">
                     <article class="admin-store-stat">
                         <span>Listed</span>
@@ -117,7 +124,7 @@ $currentEmployeeInitial = strtoupper(substr(trim($currentEmployeeName), 0, 1)) ?
                         <span>Products Left</span>
                         <strong data-products-left-count>0</strong>
                     </article>
-                    <article class="admin-store-stat">
+                    <article class="admin-store-stat admin-store-stat-critical">
                         <span>&lt;1h</span>
                         <strong data-critical-count>0</strong>
                     </article>
@@ -142,6 +149,7 @@ $currentEmployeeInitial = strtoupper(substr(trim($currentEmployeeName), 0, 1)) ?
                         <span class="admin-dropoff-filter-switch" aria-hidden="true"><span></span></span>
                     </button>
                     <div class="admin-view-indicator" data-board-clock>Live Queue</div>
+                    <?php echo jg_store_ops_theme_toggle(); ?>
                     <button type="button" class="admin-store-header-profile" data-open-account-menu aria-label="Account: log out or switch" title="Account">
                             <span class="admin-store-profile-avatar"><?php echo htmlspecialchars($currentEmployeeInitial, ENT_QUOTES, 'UTF-8'); ?></span>
                             <span class="admin-store-profile-copy">
@@ -155,11 +163,24 @@ $currentEmployeeInitial = strtoupper(substr(trim($currentEmployeeName), 0, 1)) ?
             <main class="admin-layout">
                 <section class="admin-panel admin-panel-wide admin-fulfillment-panel">
                     <div class="admin-order-board-wrap">
-                        <div class="admin-queue-notice" data-automation-pause-notice role="status" hidden>
-                            <span class="admin-queue-notice-icon" aria-hidden="true">!</span>
-                            <div>
-                                <strong data-automation-pause-title>Automatic arrangement is paused</strong>
-                                <span data-automation-pause-copy>Unarranged marketplace orders stay visible for manual follow-up.</span>
+                        <div class="admin-phone-board-head" data-phone-board-head>
+                            <div class="admin-phone-board-counts">
+                                <span class="admin-phone-board-count" title="Units still to pick across listed orders"><b data-phone-products-left-count>0</b><small>products left</small></span>
+                                <span class="admin-phone-board-count is-critical" title="Deadline under 60 minutes, overdue included"><b data-phone-critical-count>0</b><small>&lt;1h</small></span>
+                            </div>
+                            <div class="admin-phone-dropoff-switch" data-phone-dropoff-switch data-state="all" role="group" aria-label="Drop-off only">
+                                <i class="admin-phone-dropoff-thumb" aria-hidden="true"></i>
+                                <button type="button" data-phone-dropoff="all" aria-pressed="true">All <span data-phone-all-count>0</span></button>
+                                <button type="button" data-phone-dropoff="dropoff" aria-pressed="false">Drop-off <span data-phone-dropoff-count>0</span></button>
+                            </div>
+                            <div class="admin-queue-notice" data-automation-pause-notice role="status" hidden>
+                                <span class="admin-queue-notice-icon" aria-hidden="true">!</span>
+                                <div>
+                                    <strong data-automation-pause-title>Automatic arrangement is paused</strong>
+                                    <span data-automation-pause-copy>Unarranged marketplace orders stay visible for manual follow-up.</span>
+                                </div>
+                                <svg class="admin-queue-notice-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                <button type="button" class="admin-queue-notice-toggle" data-queue-notice-toggle aria-expanded="false" aria-label="Show details"></button>
                             </div>
                         </div>
                         <div class="admin-order-board" data-order-board aria-busy="true" style="--order-rows: 6; --order-columns: 1;">
@@ -168,6 +189,7 @@ $currentEmployeeInitial = strtoupper(substr(trim($currentEmployeeName), 0, 1)) ?
                                 <span class="admin-loading-worm" aria-hidden="true">
                                     <i></i><i></i><i></i><i></i><i></i>
                                 </span>
+                                <span class="admin-board-skeletons" aria-hidden="true"><i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i></span>
                             </div>
                         </div>
                     </div>
@@ -296,7 +318,8 @@ $currentEmployeeInitial = strtoupper(substr(trim($currentEmployeeName), 0, 1)) ?
                 <div class="admin-modal-head">
                     <div>
                         <span class="admin-panel-kicker" data-modal-step-label>Pick List</span>
-                        <h3 id="store-order-modal-title" data-modal-title>Order</h3>
+                        <h3 id="store-order-modal-title" data-modal-title data-no-i18n>Order</h3>
+                        <span class="admin-modal-source" data-modal-source></span>
                     </div>
                     <button type="button" class="admin-ghost-btn" data-close-fulfillment-modal>Close</button>
                 </div>
@@ -484,6 +507,9 @@ $currentEmployeeInitial = strtoupper(substr(trim($currentEmployeeName), 0, 1)) ?
                         aria-describedby="reprint-search-help"
                         required
                     >
+                    <button type="button" class="admin-reprint-clear" data-reprint-clear aria-label="Clear" title="Clear" hidden>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                    </button>
                 </label>
                 <small class="admin-reprint-help" id="reprint-search-help">Customer matches appear automatically as you type.</small>
                 <p class="admin-form-error" data-reprint-error hidden></p>

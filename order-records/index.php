@@ -25,6 +25,7 @@ $orderRecordsJsVersion = (string) @filemtime(dirname(__DIR__) . '/order-records.
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
     <link rel="stylesheet" href="../admin.css?v=<?php echo urlencode($adminCssVersion ?: '1'); ?>">
+    <?php require dirname(__DIR__) . '/store-redesign-head.php'; ?>
 </head>
 <body class="admin-body is-dashboard is-store-home">
     <?php

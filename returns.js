@@ -66,6 +66,9 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   const sourcePlatform = (order) => String(order?.source?.platform || order?.source?.key || order?.source_platform || order?.platform || '').toLowerCase();
   const customerLabel = (customer) => String(customer?.username || customer?.name || customer?.phone || 'Customer').trim();
+  // Names, IDs and product names are data: the language layer must leave them alone.
+  const noI18nIf = (isData) => (isData ? ' data-no-i18n' : '');
+  const hasCustomer = (customer) => Boolean(String(customer?.username || customer?.name || customer?.phone || '').trim());
 
   const showStep = (step) => {
     document.querySelectorAll('[data-return-step]').forEach((node) => { node.hidden = Number(node.dataset.returnStep) !== step; });
@@ -94,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!state.profiles.length) return renderSearchPrompt('No matching customers on this platform. You can still enter an exact Order ID.');
     searchResults.innerHTML = `<div class="admin-returns-result-head"><strong>Matching customers</strong><small>Select an order to continue</small></div>${state.profiles.map((profile, profileIndex) => {
       const customer = profile.customer || {};
-      return `<section class="admin-returns-profile"><header><b>${escapeHtml(customerLabel(customer).charAt(0).toUpperCase())}</b><span><strong>${escapeHtml(customerLabel(customer))}</strong><small>${Number(profile.order_count || 0)} matching order${Number(profile.order_count || 0) === 1 ? '' : 's'}</small></span></header><div>${(profile.orders || []).map((order, orderIndex) => `<button type="button" data-return-profile="${profileIndex}" data-return-order="${orderIndex}"><span><strong>${escapeHtml(order.order_id)}</strong><small>${escapeHtml(platformLabel(order.source?.platform || order.source?.key))} · ${Number(order.item_count || 0)} units</small></span><time>${escapeHtml(formatDate(order.created_at))}</time></button>`).join('')}</div></section>`;
+      return `<section class="admin-returns-profile"><header><b${noI18nIf(hasCustomer(customer))}>${escapeHtml(customerLabel(customer).charAt(0).toUpperCase())}</b><span><strong${noI18nIf(hasCustomer(customer))}>${escapeHtml(customerLabel(customer))}</strong><small>${Number(profile.order_count || 0)} matching order${Number(profile.order_count || 0) === 1 ? '' : 's'}</small></span></header><div>${(profile.orders || []).map((order, orderIndex) => `<button type="button" data-return-profile="${profileIndex}" data-return-order="${orderIndex}"><span><strong data-no-i18n>${escapeHtml(order.order_id)}</strong><small>${escapeHtml(platformLabel(order.source?.platform || order.source?.key))} · ${Number(order.item_count || 0)} units</small></span><time>${escapeHtml(formatDate(order.created_at))}</time></button>`).join('')}</div></section>`;
     }).join('')}`;
   };
 
@@ -122,7 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
     state.partnerOrders = (payload.orders || []).map(catalogOrder);
     if (!partnerOrders) return;
     if (!state.partnerOrders.length) { partnerOrders.innerHTML = '<p>No orders were found for this Partner.</p>'; return; }
-    partnerOrders.innerHTML = `<header><strong>${state.partnerOrders.length} orders</strong><small>Most recent first</small></header>${state.partnerOrders.map((order, index) => `<button type="button" data-return-partner-order="${index}"><span><strong>${escapeHtml(order.order_id)}</strong><small>${escapeHtml(order.customer.name || 'Partner customer')} · ${(order.items || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0)} units</small></span><time>${escapeHtml(formatDate(order.timestamps.ordered_at))}</time></button>`).join('')}`;
+    partnerOrders.innerHTML = `<header><strong>${state.partnerOrders.length} orders</strong><small>Most recent first</small></header>${state.partnerOrders.map((order, index) => `<button type="button" data-return-partner-order="${index}"><span><strong data-no-i18n>${escapeHtml(order.order_id)}</strong><small>${escapeHtml(order.customer.name || 'Partner customer')} · ${(order.items || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0)} units</small></span><time>${escapeHtml(formatDate(order.timestamps.ordered_at))}</time></button>`).join('')}`;
   };
 
   const searchProfiles = async (query) => {
@@ -163,7 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (selectedUnitsNode) selectedUnitsNode.textContent = String(selected);
     productsNode.innerHTML = state.items.map((item, index) => {
       const selectedLine = item.returned_qty > 0;
-      return `<article class="admin-returns-product${selectedLine ? ' is-selected' : ''}" data-return-item="${index}"><label><input type="checkbox" data-return-item-check="${index}" ${selectedLine ? 'checked' : ''}><span><strong>${escapeHtml(item.product_name)}</strong><small>${escapeHtml(item.sku)} · ${item.ordered_qty} ordered</small></span></label><div class="admin-returns-quantity"><button type="button" data-return-qty-minus="${index}" aria-label="Reduce ${escapeHtml(item.product_name)}">−</button><input type="number" min="0" max="${item.ordered_qty}" step="1" value="${item.returned_qty}" data-return-qty="${index}" aria-label="Returned quantity for ${escapeHtml(item.product_name)}"><button type="button" data-return-qty-plus="${index}" aria-label="Increase ${escapeHtml(item.product_name)}">+</button><small>of ${item.ordered_qty}</small></div></article>`;
+      return `<article class="admin-returns-product${selectedLine ? ' is-selected' : ''}" data-return-item="${index}"><label><input type="checkbox" data-return-item-check="${index}" ${selectedLine ? 'checked' : ''}><span><strong data-no-i18n>${escapeHtml(item.product_name)}</strong><small>${escapeHtml(item.sku)} · ${item.ordered_qty} ordered</small></span></label><div class="admin-returns-quantity"><button type="button" data-return-qty-minus="${index}" aria-label="Reduce ${escapeHtml(item.product_name)}">−</button><input type="number" min="0" max="${item.ordered_qty}" step="1" value="${item.returned_qty}" data-return-qty="${index}" aria-label="Returned quantity for ${escapeHtml(item.product_name)}"><button type="button" data-return-qty-plus="${index}" aria-label="Increase ${escapeHtml(item.product_name)}">+</button><small>of ${item.ordered_qty}</small></div></article>`;
     }).join('');
   };
 
@@ -176,7 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
     state.order = order;
     state.items = items;
     const customer = order.customer || {};
-    orderSummary.innerHTML = `<div><span>${escapeHtml(platformLabel(platform))}</span><h3>${escapeHtml(order.order_id || 'Order')}</h3><p>${escapeHtml(customerLabel(customer))} · ${escapeHtml(formatDate(order.timestamps?.ordered_at || order.timestamps?.created_at))}</p></div><b>${items.reduce((sum, item) => sum + item.ordered_qty, 0)} units ordered</b>`;
+    orderSummary.innerHTML = `<div><span>${escapeHtml(platformLabel(platform))}</span><h3${noI18nIf(order.order_id)}>${escapeHtml(order.order_id || 'Order')}</h3><p>${escapeHtml(customerLabel(customer))} · ${escapeHtml(formatDate(order.timestamps?.ordered_at || order.timestamps?.created_at))}</p></div><b>${items.reduce((sum, item) => sum + item.ordered_qty, 0)} units ordered</b>`;
     renderProducts();
     showStep(2);
   };
@@ -210,7 +213,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const draft = report.status === 'draft';
       const status = draft ? 'Draft' : (report.status === 'completed_stock' ? 'Back in stock' : (report.status === 'completed_unrecoverable' ? 'Unrecoverable · billed' : 'Production PO created'));
       const units = (report.items || []).reduce((sum, item) => sum + Number(item.returned_qty || 0), 0);
-      return `<button type="button" data-return-report="${Number(report.id)}" ${draft ? '' : 'disabled'}><span><strong>${escapeHtml(report.return_number)}</strong><small>${escapeHtml(report.order_id)} · ${units} units</small></span><em class="${draft ? 'is-draft' : 'is-complete'}">${escapeHtml(status)}</em><time>${escapeHtml(formatDate(report.updated_at))}</time></button>`;
+      return `<button type="button" data-return-report="${Number(report.id)}" ${draft ? '' : 'disabled'}><span><strong data-no-i18n>${escapeHtml(report.return_number)}</strong><small>${escapeHtml(report.order_id)} · ${units} units</small></span><em class="${draft ? 'is-draft' : 'is-complete'}">${escapeHtml(status)}</em><time>${escapeHtml(formatDate(report.updated_at))}</time></button>`;
     }).join('');
   };
   const loadReports = async () => {
@@ -229,7 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelector(`input[name="return_platform"][value="${CSS.escape(state.platform)}"]`)?.click();
     state.fault = String(report.fault_party || ''); state.partnerCode = String(report.partner_code || '');
     document.querySelectorAll('input[name="return_fault"]').forEach((input) => { input.checked = input.value === state.fault; });
-    orderSummary.innerHTML = `<div><span>${escapeHtml(platformLabel(state.platform))}</span><h3>${escapeHtml(report.order_id)}</h3><p>${escapeHtml(report.customer_username || report.customer_name || 'Customer')}</p></div><b>Draft</b>`;
+    orderSummary.innerHTML = `<div><span>${escapeHtml(platformLabel(state.platform))}</span><h3 data-no-i18n>${escapeHtml(report.order_id)}</h3><p${noI18nIf(report.customer_username || report.customer_name)}>${escapeHtml(report.customer_username || report.customer_name || 'Customer')}</p></div><b>Draft</b>`;
     renderProducts();
     document.querySelectorAll('input[name="return_destination"]').forEach((input) => { input.checked = input.value === state.destination; });
     if (quoteInput) quoteInput.value = report.quote_amount ? formatMoney(report.quote_amount) : '';

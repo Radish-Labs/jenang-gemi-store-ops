@@ -1,0 +1,4035 @@
+/* Store Ops 2.0: shell styles. Loaded after admin.css and base.css.
+   Owner of: the desktop frame (sidebar, top bar, the page panel), the shared
+   controls every page uses (buttons, fields, switches, dialogs, toasts), and
+   the shared pop-ups (Settings, Account, Team accounts, Phone app).
+   Frame rule: the sidebar, top bar and Settings rail stay dark graphite in
+   both themes, so they only use the frame tokens (--so-fink, --so-fink2,
+   --so-fitem, --so-fon, --so-fline, --so-facc). Violet (--so-facc) is used
+   for the active navigation item and nothing else. */
+
+:root {
+  --so-icon-scanner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10'/%3E%3C/svg%3E");
+  --so-icon-theme: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'/%3E%3C/svg%3E");
+  --so-icon-language: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 12h17M12 3c2.4 2.6 3.6 5.6 3.6 9s-1.2 6.4-3.6 9c-2.4-2.6-3.6-5.6-3.6-9S9.6 5.6 12 3z'/%3E%3C/svg%3E");
+  --so-icon-platforms: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 4.5h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2zM15.5 4.5h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2zM6.5 13.5h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2zM15.5 13.5h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z'/%3E%3C/svg%3E");
+  --so-icon-printer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9V5h10v4M7 17H6a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1M8 14h8v6H8z'/%3E%3C/svg%3E");
+  --so-icon-system: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H4zM9 20h6M12 16v4'/%3E%3C/svg%3E");
+  --so-icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E");
+  --so-icon-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 6 12 12M18 6 6 18'/%3E%3C/svg%3E");
+  --so-icon-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14l4-4M8.5 11.5 7 13a3 3 0 0 0 4.2 4.2l1.5-1.5M15.5 12.5 17 11a3 3 0 0 0-4.2-4.2l-1.5 1.5'/%3E%3C/svg%3E");
+  --so-icon-palette: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5a8.5 8.5 0 0 0 0 17c1.3 0 2-.8 2-1.9 0-1.2-.9-1.6-.9-2.6 0-1 .8-1.7 1.9-1.7h1.9a3.6 3.6 0 0 0 3.6-3.6c0-4-3.8-7.2-8.5-7.2zM7.8 12h.01M9.5 7.8h.01M14.5 7.8h.01'/%3E%3C/svg%3E");
+  --so-icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --so-mark: url('../assets/store-ops-favicon-dark.svg');
+}
+
+/* ------------------------------------------------------------------ */
+/* 1. Shared controls (every page)                                     */
+/* ------------------------------------------------------------------ */
+
+.admin-primary-btn,
+.admin-ghost-btn,
+.admin-soft-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 18px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: transform 0.35s var(--so-ease), background-color 0.25s, border-color 0.25s, color 0.25s, opacity 0.25s;
+}
+
+/* Giving the buttons a display must not undo the hidden attribute. */
+.admin-primary-btn[hidden],
+.admin-ghost-btn[hidden],
+.admin-soft-btn[hidden] {
+  display: none !important;
+}
+
+.admin-primary-btn svg,
+.admin-ghost-btn svg,
+.admin-soft-btn svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.admin-primary-btn {
+  border-color: transparent;
+  background: var(--so-ink);
+  color: var(--so-panel);
+  font-weight: 600;
+}
+
+:root[data-admin-theme] .admin-primary-btn {
+  color: var(--so-panel);
+}
+
+:root[data-admin-theme] :is(.admin-ghost-btn, .admin-soft-btn) {
+  border: 1px solid var(--so-line2);
+  background: transparent;
+  color: var(--so-ink);
+  font-weight: 500;
+}
+
+:root[data-admin-theme] :is(.admin-primary-btn, .admin-ghost-btn, .admin-soft-btn):hover {
+  transform: translateY(-1px);
+  box-shadow: none;
+}
+
+:root[data-admin-theme] :is(.admin-ghost-btn, .admin-soft-btn):hover {
+  border-color: var(--so-ink3);
+  background: var(--so-card);
+}
+
+:root[data-admin-theme] :is(.admin-primary-btn, .admin-ghost-btn, .admin-soft-btn):active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 0.08s;
+}
+
+:root[data-admin-theme] :is(.admin-primary-btn, .admin-ghost-btn, .admin-soft-btn):disabled {
+  border-color: var(--so-line);
+  background: transparent;
+  color: var(--so-ink3);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+:root[data-admin-theme] :is(.admin-primary-btn, .admin-ghost-btn, .admin-soft-btn):disabled:hover {
+  transform: none;
+  border-color: var(--so-line);
+  background: transparent;
+}
+
+/* Fields: pill inputs and selects on the card colour, a quiet focus ring. */
+.admin-settings-input,
+.admin-select {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--so-line2);
+  border-radius: 999px;
+  color: var(--so-ink);
+  color-scheme: dark;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+:root[data-admin-theme] :is(.admin-settings-input, .admin-select) {
+  background: var(--so-card);
+}
+
+:root[data-admin-theme='light'] :is(.admin-settings-input, .admin-select) {
+  color-scheme: light;
+}
+
+.admin-settings-input::placeholder {
+  color: var(--so-ink3);
+}
+
+.admin-settings-input option {
+  background: var(--so-card);
+  color: var(--so-ink);
+}
+
+:root[data-admin-theme] :is(.admin-settings-input, .admin-select):focus {
+  border-color: var(--so-ink2);
+  box-shadow: 0 0 0 3px var(--so-line);
+  outline: none;
+}
+
+.admin-form-error {
+  color: var(--so-red);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Switches: a checkbox drawn as a sliding pill (mint when on). */
+.admin-team-switch input,
+.admin-print-helper-toggle input {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 28px;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--so-raise);
+  cursor: pointer;
+  transition: background-color 0.4s;
+}
+
+.admin-team-switch input::after,
+.admin-print-helper-toggle input::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.45s var(--so-spring);
+}
+
+.admin-team-switch input:checked,
+.admin-print-helper-toggle input:checked {
+  background: var(--so-mint);
+}
+
+.admin-team-switch input:checked::after,
+.admin-print-helper-toggle input:checked::after {
+  transform: translateX(18px);
+  background: #ffffff;
+}
+
+.admin-team-switch input:disabled,
+.admin-print-helper-toggle input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Dialogs: one scrim, a panel-coloured card that rises in. */
+.admin-modal-backdrop {
+  background: var(--so-scrim);
+  animation: so-fade 0.35s var(--so-ease) both;
+}
+
+.admin-modal-card {
+  border: 0;
+  border-radius: 30px;
+  background: var(--so-panel);
+  color: var(--so-ink);
+  box-shadow: var(--so-sh2);
+  animation: so-rise 0.5s var(--so-ease) both;
+}
+
+.admin-store-home .admin-modal-card:not(.admin-store-settings-card) {
+  border-radius: 30px;
+}
+
+.admin-modal-head h3 {
+  margin: 0;
+  font-family: var(--so-font);
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+/* No kickers above dialog titles. */
+.admin-modal-head .admin-panel-kicker {
+  display: none;
+}
+
+/* Toast ("Printed <order> · Reprint"). */
+:root[data-admin-theme] .admin-print-toast {
+  gap: 12px;
+  padding: 10px 10px 10px 12px;
+  border: 1px solid var(--so-line2);
+  border-radius: 22px;
+  background: var(--so-card);
+  color: var(--so-ink);
+  box-shadow: var(--so-sh2);
+  transition: transform 0.5s var(--so-ease), opacity 0.35s;
+}
+
+.admin-print-toast-icon {
+  width: 34px;
+  height: 34px;
+  background: var(--so-mints);
+  color: var(--so-mint);
+}
+
+.admin-print-toast[data-tone='info'] .admin-print-toast-icon {
+  background: var(--so-cyans);
+  color: var(--so-cyan);
+}
+
+.admin-print-toast[data-tone='error'] .admin-print-toast-icon {
+  background: var(--so-reds);
+  color: var(--so-red);
+}
+
+.admin-print-toast-copy strong {
+  font-family: var(--so-mono);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-print-toast-copy small {
+  color: var(--so-ink2);
+}
+
+.admin-print-toast-reprint {
+  min-height: 40px;
+  background: var(--so-ink);
+  color: var(--so-panel);
+  font-weight: 600;
+}
+
+.admin-print-toast-close {
+  color: var(--so-ink3);
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. The desktop frame: sidebar, top bar and the page panel            */
+/* ------------------------------------------------------------------ */
+
+/* Top-bar theme switch (desktop only; phones keep Settings > Theme). */
+.admin-store-theme-toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  background: var(--so-fitem);
+  color: var(--so-fink);
+  cursor: pointer;
+  transition: transform 0.35s var(--so-ease), color 0.25s;
+}
+
+.admin-store-theme-toggle:hover {
+  transform: translateY(-1px);
+}
+
+.admin-store-theme-toggle:active {
+  transform: scale(0.94);
+  transition-duration: 0.08s;
+}
+
+.admin-store-theme-toggle > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition: opacity 0.4s, transform 0.6s var(--so-ease);
+}
+
+.admin-store-theme-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.admin-store-theme-sun,
+:root[data-admin-theme='light'] .admin-store-theme-moon {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.5);
+}
+
+:root[data-admin-theme='light'] .admin-store-theme-sun {
+  opacity: 1;
+  transform: none;
+}
+
+html[data-device='phone'] .admin-store-theme-toggle,
+html[data-device='phone'] .admin-store-orders-title {
+  display: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--so-ease);
+}
+
+/* The panel-coloured "N listed" beside the Orders title. */
+.admin-store-page-title .admin-store-orders-listed {
+  color: var(--so-ink3);
+  font-family: var(--so-mono);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.admin-store-orders-listed b {
+  font-weight: 400;
+}
+
+@media (max-width: 760px) {
+  .admin-store-orders-title {
+    display: none;
+  }
+}
+
+@media screen and (min-width: 761px) {
+  :root[data-device='computer'] body.admin-body:not(.is-login) {
+    background: var(--so-frame);
+  }
+
+  /* One build number, at the foot of the sidebar. */
+  :root[data-device='computer'] .admin-build-badge {
+    display: none;
+  }
+
+  :root[data-device='computer'] .admin-app.admin-store-home {
+    --store-sidebar-width: 76px;
+    box-sizing: border-box;
+    grid-template-columns: var(--store-sidebar-width) minmax(0, 1fr);
+    gap: 0;
+    min-height: 100svh;
+    padding: 0 10px 0 0;
+    overflow: visible;
+    overflow-x: clip;
+    background: var(--so-frame);
+    transition: grid-template-columns 0.55s var(--so-ease);
+  }
+
+  :root[data-device='computer'] .admin-app.admin-store-home.is-sidebar-expanded {
+    --store-sidebar-width: 248px;
+  }
+
+  /* Sidebar ------------------------------------------------------- */
+  :root[data-device='computer'] .admin-store-home .admin-store-sidebar {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100svh;
+    max-height: 100svh;
+    padding: 12px 12px 10px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    background: var(--so-frame);
+    color: var(--so-fink);
+    box-shadow: none;
+    font-size: 13.5px;
+    line-height: 1.3;
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-sidebar-head {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 10px;
+    min-height: 40px;
+    margin-bottom: 10px;
+    padding: 0 2px;
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-sidebar-toggle {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--so-fitem);
+    color: var(--so-fink2);
+    transition: color 0.25s, transform 0.35s var(--so-ease);
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-sidebar-toggle:hover {
+    background: var(--so-fitem);
+    color: var(--so-fink);
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-sidebar-toggle:active {
+    transform: scale(0.94);
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-sidebar-toggle svg {
+    width: 19px;
+    height: 19px;
+    stroke-width: 2;
+  }
+
+  .admin-store-panel-chevron {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.45s var(--so-ease);
+  }
+
+  :root[data-device='computer'] .admin-store-home:not(.is-sidebar-expanded) .admin-store-panel-chevron {
+    transform: scaleX(-1);
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-sidebar-brand-copy strong {
+    color: var(--so-fink);
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-sidebar-brand-copy small,
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-sidebar-profile small {
+    color: var(--so-fink2);
+    font-size: 11.5px;
+    font-weight: 400;
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-sidebar-nav {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    overflow-x: hidden;
+    scrollbar-width: none;
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-nav-divider {
+    flex: none;
+    width: auto;
+    height: 1px;
+    margin: 7px 12px;
+    background: var(--so-fitem);
+    opacity: 1;
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-nav-item {
+    position: relative;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 12px;
+    flex: none;
+    width: 100%;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--so-fink2);
+    font-size: 13.5px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.3s, background-color 0.25s;
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-nav-item svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2;
+    transition: transform 0.45s var(--so-ease);
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-nav-item:hover {
+    border: 0;
+    background: var(--so-fitem);
+    color: var(--so-fink);
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-nav-item:hover svg {
+    transform: translateX(2px) scale(1.06);
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .has-glide .admin-store-nav-item:hover {
+    background: transparent;
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-nav-item.is-active {
+    border: 0;
+    background: var(--so-fon);
+    color: var(--so-facc);
+    font-weight: 600;
+    box-shadow: var(--so-sh1);
+    animation: so-pop 0.6s var(--so-ease) both;
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-nav-item.is-active svg {
+    transform: none;
+  }
+
+  /* The hover highlight that glides between links (redesign/shell.js). */
+  .admin-store-nav-glide {
+    display: none;
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-nav-glide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: block;
+    height: 40px;
+    border-radius: 14px;
+    background: var(--so-fitem);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-nav-glide.is-moving {
+    transition: opacity 0.25s, transform 0.38s var(--so-ease), height 0.2s;
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-nav-glide.is-on {
+    opacity: 1;
+  }
+
+  /* Tools: the phone-app announcement and Reprint. */
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-sidebar-tools {
+    gap: 2px;
+    padding-top: 10px;
+    border-top: 0;
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-nav-item.admin-store-app-promo {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 12px;
+    height: 52px;
+    min-height: 52px;
+    margin-bottom: 4px;
+    padding: 0 8px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 18px;
+    background: var(--so-fon);
+    color: var(--so-fink);
+    box-shadow: var(--so-sh1);
+    transition: transform 0.35s var(--so-ease);
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-nav-item.admin-store-app-promo:hover {
+    background: var(--so-fon);
+    transform: translateY(-1px);
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-nav-item.admin-store-app-promo:active {
+    transform: scale(0.97);
+    transition-duration: 0.08s;
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-app-promo svg {
+    box-sizing: content-box;
+    width: 18px;
+    height: 18px;
+    padding: 9px;
+    border-radius: 12px;
+    background: var(--so-fitem);
+    color: var(--so-fink);
+    transform: none;
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-app-promo-copy strong {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-app-promo-copy small {
+    color: var(--so-fink2);
+    font-size: 11.5px;
+    font-weight: 400;
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-app-promo-dot,
+  :root[data-device='computer'] .admin-store-home:not(.is-sidebar-expanded) .admin-store-sidebar .admin-store-app-promo-dot {
+    top: 9px;
+    right: 9px;
+    width: 7px;
+    height: 7px;
+    background: #5ee0a6;
+    box-shadow: none;
+    animation: so-breathe 2.4s ease-in-out infinite;
+  }
+
+  /* Footer: profile (shown once, here), Settings and the build. */
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-sidebar-footer {
+    gap: 2px;
+    padding-top: 0;
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-sidebar-footer::before {
+    content: '';
+    height: 1px;
+    margin: 8px 12px;
+    background: var(--so-fitem);
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-sidebar-profile {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 11px;
+    height: 52px;
+    min-height: 52px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--so-fitem);
+    color: var(--so-fink);
+    transition: transform 0.35s var(--so-ease);
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar button.admin-store-sidebar-profile:hover {
+    background: var(--so-fitem);
+    transform: translateY(-1px);
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar button.admin-store-sidebar-profile:active {
+    transform: scale(0.97);
+    transition-duration: 0.08s;
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-sidebar-profile .admin-store-profile-avatar {
+    width: 40px;
+    height: 40px;
+    background: var(--so-fon);
+    color: var(--so-fink);
+    box-shadow: 0 0 0 1px var(--so-fline);
+    font-size: 14px;
+    font-weight: 650;
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-profile-copy strong {
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-settings-launch {
+    margin-top: 2px;
+    background: transparent;
+    color: var(--so-fink2);
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-settings-launch svg {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    transition: transform 0.8s var(--so-ease);
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-store-settings-launch:hover svg {
+    transform: rotate(60deg);
+  }
+
+  :root[data-device='computer'] .admin-store-sidebar .admin-sidebar-build {
+    display: block;
+    margin: 6px 0 0;
+    padding: 0 12px;
+    overflow: hidden;
+    color: var(--so-fink2);
+    font-family: var(--so-mono);
+    font-size: 10.5px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: opacity 0.3s;
+  }
+
+  /* Collapsed: the frame narrows to the icons; labels fade, nothing jumps. */
+  :root[data-device='computer'] .admin-store-home:not(.is-sidebar-expanded) .admin-store-sidebar .admin-store-sidebar-head {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+
+  :root[data-device='computer'] .admin-store-home:not(.is-sidebar-expanded) .admin-store-sidebar :is(.admin-store-nav-item, .admin-store-settings-launch) {
+    grid-template-columns: 20px minmax(0, 1fr);
+    place-items: initial;
+    align-items: center;
+    gap: 12px;
+    justify-self: stretch;
+    width: 100%;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 14px;
+  }
+
+  :root[data-device='computer'] .admin-store-home:not(.is-sidebar-expanded) .admin-store-sidebar .admin-store-nav-item.admin-store-app-promo {
+    grid-template-columns: 36px minmax(0, 1fr);
+    height: 52px;
+    min-height: 52px;
+    padding: 0 8px;
+    border-radius: 18px;
+  }
+
+  :root[data-device='computer'] .admin-store-home:not(.is-sidebar-expanded) .admin-store-sidebar .admin-store-sidebar-profile {
+    grid-template-columns: 40px minmax(0, 1fr);
+    place-items: initial;
+    align-items: center;
+    gap: 11px;
+    justify-self: stretch;
+    width: 100%;
+    height: 52px;
+    min-height: 52px;
+    padding: 0 6px;
+    border-radius: 18px;
+  }
+
+  :root[data-device='computer'] .admin-store-home:not(.is-sidebar-expanded) .admin-store-sidebar :is(.admin-store-nav-item svg, .admin-store-settings-launch svg, .admin-store-profile-avatar) {
+    grid-column: auto;
+    grid-row: auto;
+    margin: 0;
+  }
+
+  :root[data-device='computer'] .admin-store-home:not(.is-sidebar-expanded) .admin-store-sidebar .admin-store-nav-divider {
+    width: auto;
+    margin-inline: 12px;
+  }
+
+  :root[data-device='computer'] .admin-store-home .admin-store-sidebar :is(.admin-store-sidebar-brand-copy, .admin-store-nav-item > span, .admin-store-profile-copy) {
+    display: grid;
+    min-width: 0;
+    white-space: nowrap;
+    transition: opacity 0.3s, transform 0.5s var(--so-ease);
+  }
+
+  :root[data-device='computer'] .admin-store-home:not(.is-sidebar-expanded) .admin-store-sidebar :is(.admin-store-sidebar-brand-copy, .admin-store-nav-item > span, .admin-store-profile-copy, .admin-sidebar-build) {
+    opacity: 0;
+    transform: translateX(-6px);
+    pointer-events: none;
+  }
+
+  :root[data-device='computer'] .admin-store-home:not(.is-sidebar-expanded) .admin-store-sidebar .admin-sidebar-build {
+    visibility: hidden;
+  }
+
+  /* Workspace: the page panel, joined to the title tab in the top bar. --- */
+  /* No z-index here: a page's fixed dialog inside the workspace must be able
+     to cover the sidebar. The frame is exactly the viewport tall. */
+  :root[data-device='computer'] .admin-store-home .admin-store-workspace {
+    position: relative;
+    z-index: auto;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 0;
+    align-self: start;
+    min-width: 0;
+    min-height: calc(100svh - 20px);
+    margin: 10px 0;
+    padding: 0 16px 18px;
+    /* Top right sits under the frame side of the top bar: square, so no
+       light hairline shows at the curve in the light theme. */
+    border-radius: 26px 0 26px 26px;
+    background: var(--so-panel);
+    color: var(--so-ink);
+  }
+
+  :root[data-device='computer'] .admin-store-workspace > .admin-store-topbar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+    min-height: 64px;
+    margin: 0 -16px 14px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--so-frame);
+    box-shadow: none;
+    container-type: inline-size;
+  }
+
+  /* The panel's rounded top-right corner, just under the top bar. */
+  :root[data-device='computer'] .admin-store-workspace > .admin-store-topbar::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 26px;
+    height: 26px;
+    background: radial-gradient(circle at 0 100%, transparent 25.5px, var(--so-frame) 26px);
+    pointer-events: none;
+  }
+
+  :root[data-device='computer'] .admin-store-workspace > .admin-store-topbar .admin-store-mobile-menu,
+  :root[data-device='computer'] .admin-store-workspace > .admin-store-topbar .admin-store-header-profile {
+    display: none;
+  }
+
+  /* The title tab: panel colour, flowing into the panel below. */
+  :root[data-device='computer'] .admin-store-topbar > .admin-store-page-title {
+    position: relative;
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    max-width: calc(100% - 120px);
+    padding: 10px 24px 4px;
+    border-radius: 26px 26px 0 0;
+    background: var(--so-panel);
+    color: var(--so-ink);
+    animation: so-rise 0.7s var(--so-ease) both;
+  }
+
+  :root[data-device='computer'] .admin-store-topbar > .admin-store-page-title::after {
+    content: '';
+    position: absolute;
+    left: 100%;
+    bottom: 0;
+    width: 24px;
+    height: 24px;
+    background: radial-gradient(circle at 100% 0, transparent 23.5px, var(--so-panel) 24px);
+    pointer-events: none;
+  }
+
+  :root[data-device='computer'] .admin-store-topbar > .admin-store-page-title h1 {
+    margin: 0;
+    overflow: hidden;
+    color: var(--so-ink);
+    font-family: var(--so-font);
+    font-size: 24px;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :root[data-device='computer'] .admin-store-topbar > .admin-store-page-title p {
+    max-width: none;
+    margin: 0;
+    overflow: hidden;
+    color: var(--so-ink2);
+    font-size: 12.5px;
+    font-weight: 400;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :root[data-device='computer'] .admin-store-topbar > .admin-store-orders-title {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 10px;
+    max-width: none;
+    flex: none;
+    padding-top: 14px;
+  }
+
+  :root[data-device='computer'] .admin-store-topbar > .admin-store-orders-title h1 {
+    font-size: 26px;
+  }
+
+  /* "N listed" says what the Listed pill says: only when there is room. */
+  @container (max-width: 1100px) {
+    .admin-store-page-title .admin-store-orders-listed {
+      display: none;
+    }
+  }
+
+  /* The frame side of the top bar: pills and switches. */
+  :root[data-device='computer'] .admin-store-workspace > .admin-store-topbar .admin-store-command {
+    display: flex;
+    flex: none;
+    flex-wrap: nowrap;
+    align-self: center;
+    gap: 6px;
+    margin: 0 0 8px 14px;
+  }
+
+  :root[data-device='computer'] .admin-store-workspace > .admin-store-topbar .admin-topbar-actions {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    align-self: center;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    min-width: 0;
+    margin: 0 6px 8px 6px;
+  }
+
+  :root[data-device='computer'] .admin-store-shell .admin-store-workspace > .admin-store-topbar .admin-topbar-actions {
+    margin-left: 14px;
+  }
+
+  :root[data-device='computer'] .admin-store-topbar .admin-store-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 13px 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--so-fitem);
+    box-shadow: none;
+  }
+
+  :root[data-device='computer'] .admin-store-topbar .admin-store-stat span {
+    color: var(--so-fink2);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  :root[data-device='computer'] .admin-store-topbar .admin-store-stat strong {
+    margin: 0;
+    color: var(--so-fink);
+    font-family: var(--so-mono);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :root[data-device='computer'] .admin-store-topbar .admin-store-stat.is-hot strong {
+    color: var(--so-red);
+  }
+
+  :root[data-admin-theme='light'][data-device='computer'] .admin-store-topbar .admin-store-stat.is-hot strong {
+    color: #ff6b81;
+  }
+
+  :root[data-device='computer'] .admin-store-topbar .admin-dropoff-filter {
+    gap: 10px;
+    height: 42px;
+    min-height: 42px;
+    padding: 0 8px 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--so-fitem);
+    color: var(--so-fink2);
+    font-size: 12px;
+    font-weight: 600;
+    transition: background-color 0.4s, color 0.4s;
+  }
+
+  :root[data-device='computer'] .admin-store-topbar .admin-dropoff-filter:hover {
+    color: var(--so-fink);
+  }
+
+  :root[data-device='computer'] .admin-store-topbar .admin-dropoff-filter.is-active {
+    background: rgba(255, 181, 71, 0.14);
+    color: #ffb547;
+  }
+
+  :root[data-device='computer'] .admin-store-topbar .admin-dropoff-filter-switch {
+    width: 40px;
+    height: 24px;
+    background: rgba(150, 150, 150, 0.32);
+    transition: background-color 0.4s;
+  }
+
+  :root[data-device='computer'] .admin-store-topbar .admin-dropoff-filter-switch span {
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    transition: transform 0.45s var(--so-spring);
+  }
+
+  :root[data-device='computer'] .admin-store-topbar .admin-dropoff-filter.is-active .admin-dropoff-filter-switch {
+    background: #ffb547;
+  }
+
+  :root[data-device='computer'] .admin-store-topbar .admin-dropoff-filter.is-active .admin-dropoff-filter-switch span {
+    transform: translateX(16px);
+  }
+
+  :root[data-device='computer'] .admin-store-workspace .admin-store-topbar .admin-view-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--so-fitem);
+    color: var(--so-fink2);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  :root[data-device='computer'] .admin-store-workspace .admin-store-topbar .admin-view-indicator::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  /* The live clock on the Orders top bar. */
+  :root[data-device='computer'] .admin-store-workspace .admin-store-topbar .admin-view-indicator[data-board-clock] {
+    height: 42px;
+    min-height: 42px;
+    color: var(--so-fink);
+    font-family: var(--so-mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :root[data-device='computer'] .admin-store-workspace .admin-store-topbar .admin-view-indicator[data-board-clock]::before {
+    display: none;
+  }
+}
+
+/* Light theme: the frame stays dark graphite; amber reads on graphite in its
+   dark-theme tone. */
+:root[data-admin-theme='light'][data-device='computer'] .admin-store-topbar .admin-dropoff-filter.is-active {
+  color: #ffb547;
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. Settings (both variants: the Orders page and the shared shell)   */
+/* ------------------------------------------------------------------ */
+
+/* Tab order everywhere: Scanner, Theme, Language, Platforms, Label printer. */
+.admin-settings-tab[data-settings-tab='language'] { order: 1; }
+.admin-settings-tab[data-settings-tab='platforms'] { order: 2; }
+.admin-settings-tab[data-settings-tab='printer'] { order: 3; }
+
+/* One icon set for the tabs, whichever page drew them. */
+.admin-settings-tab[data-settings-tab] .admin-settings-tab-icon::before {
+  content: '';
+  width: 19px;
+  height: 19px;
+  background: currentColor;
+  -webkit-mask: var(--so-tab-icon) center / contain no-repeat;
+  mask: var(--so-tab-icon) center / contain no-repeat;
+}
+
+.admin-settings-tab[data-settings-tab] .admin-settings-tab-icon svg { display: none; }
+.admin-settings-tab[data-settings-tab='scanner'] { --so-tab-icon: var(--so-icon-scanner); }
+.admin-settings-tab[data-settings-tab='theme'] { --so-tab-icon: var(--so-icon-theme); }
+.admin-settings-tab[data-settings-tab='language'] { --so-tab-icon: var(--so-icon-language); }
+.admin-settings-tab[data-settings-tab='platforms'] { --so-tab-icon: var(--so-icon-platforms); }
+.admin-settings-tab[data-settings-tab='printer'] { --so-tab-icon: var(--so-icon-printer); }
+
+/* The real Store Ops mark (the favicon hexagon) in the Settings brand tile. */
+.admin-settings-brand-icon svg { display: none; }
+
+.admin-settings-brand-icon::before {
+  content: '';
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: var(--so-mark) center / contain no-repeat;
+  mask: var(--so-mark) center / contain no-repeat;
+}
+
+/* The language cards. */
+.admin-language-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.admin-language-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  min-height: 150px;
+  padding: 18px;
+  border: 1px solid var(--so-line);
+  border-radius: 24px;
+  background: var(--so-card);
+  color: var(--so-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.35s var(--so-ease), border-color 0.3s, box-shadow 0.3s;
+}
+
+.admin-language-option:hover {
+  transform: translateY(-1px);
+  border-color: var(--so-line2);
+}
+
+.admin-language-option.is-active {
+  border-color: var(--so-ink2);
+  box-shadow: var(--so-sh1);
+  cursor: default;
+}
+
+.admin-language-option.is-active:hover {
+  transform: none;
+}
+
+.admin-language-code {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--so-card2);
+  color: var(--so-ink2);
+  font-family: var(--so-mono);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.4s, color 0.4s;
+}
+
+.admin-language-option.is-active .admin-language-code {
+  background: var(--so-ink);
+  color: var(--so-panel);
+}
+
+.admin-language-copy {
+  display: grid;
+  gap: 2px;
+}
+
+.admin-language-copy strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.admin-language-copy small {
+  color: var(--so-ink2);
+  font-size: 12.5px;
+}
+
+.admin-language-check {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--so-ink);
+  color: var(--so-panel);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.3s, transform 0.45s var(--so-spring);
+}
+
+.admin-language-option.is-active .admin-language-check {
+  opacity: 1;
+  transform: none;
+}
+
+.admin-language-check svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.admin-language-note {
+  margin: 0;
+  color: var(--so-ink3);
+  font-size: 12.5px;
+}
+
+.admin-settings-rail {
+  display: none;
+}
+
+:root[data-device='computer'] .admin-store-settings-modal {
+  padding: 24px;
+}
+
+:root[data-device='computer'] .admin-store-settings-modal .admin-modal-backdrop {
+  background: var(--so-scrim);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-device='computer'] .admin-store-settings-modal .admin-store-settings-card {
+  grid-template-columns: 250px minmax(0, 1fr);
+  width: min(960px, 100%);
+  height: min(720px, calc(100svh - 48px));
+  max-height: 720px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 36px;
+  background: var(--so-panel);
+  color: var(--so-ink);
+  box-shadow: var(--so-sh2);
+  animation: so-rise 0.6s var(--so-ease) both;
+}
+
+/* The dark rail on the left. */
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-sidebar {
+  padding: 18px 14px;
+  border: 0;
+  background: var(--so-frame);
+  color: var(--so-fink);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-brand {
+  gap: 12px;
+  padding: 4px 6px 20px;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-brand-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  background: var(--so-fitem);
+  color: var(--so-fink);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-brand strong {
+  color: var(--so-fink);
+  font-family: var(--so-font);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-brand small {
+  color: var(--so-fink2);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-nav {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-tab {
+  position: relative;
+  grid-template-columns: 40px minmax(0, 1fr) 16px;
+  gap: 12px;
+  min-height: 64px;
+  height: 64px;
+  padding: 0 12px 0 10px;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--so-fink2);
+  transition: color 0.3s;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-tab:hover {
+  background: transparent;
+  color: var(--so-fink);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-tab.is-active {
+  background: var(--so-fon);
+  color: var(--so-fink);
+  box-shadow: var(--so-sh1);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .has-rail .admin-settings-tab.is-active {
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-tab-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--so-fitem);
+  color: var(--so-fink2);
+  transition: background-color 0.4s, color 0.4s;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-tab.is-active .admin-settings-tab-icon {
+  background: var(--so-fink);
+  color: var(--so-frame);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-tab strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-tab small,
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-tab.is-active small {
+  color: var(--so-fink2);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-chevron {
+  width: 16px;
+  height: 16px;
+  opacity: 0.35;
+  transition: opacity 0.3s, transform 0.45s var(--so-ease);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-tab.is-active .admin-settings-chevron {
+  opacity: 0.9;
+  transform: translateX(2px);
+}
+
+/* The highlight that glides to the chosen tab (redesign/shell.js). */
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-rail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: block;
+  height: 64px;
+  border-radius: 22px;
+  background: var(--so-fon);
+  box-shadow: var(--so-sh1);
+  pointer-events: none;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-rail.is-ready {
+  transition: transform 0.55s var(--so-ease), height 0.3s var(--so-ease), opacity 0.2s;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-scanner-summary {
+  grid-template-columns: 9px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--so-fitem);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-scanner-summary i {
+  width: 9px;
+  height: 9px;
+  margin: 0;
+  background: #5a5a5a;
+  transition: background-color 0.4s;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-scanner-summary i.is-ready,
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-scanner-summary i.is-checking { background: #ffb547; }
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-scanner-summary i.is-ok { background: #5ee0a6; }
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-scanner-summary i.is-error { background: #ff6b81; }
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-scanner-summary strong {
+  color: var(--so-fink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-scanner-summary small {
+  color: var(--so-fink2);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+/* The content side. */
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-main {
+  padding: 26px 28px 24px;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-header {
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 20px;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-kicker {
+  display: none;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-header h3 {
+  margin: 0;
+  color: var(--so-ink);
+  font-family: var(--so-font);
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-header p {
+  margin: 6px 0 0;
+  color: var(--so-ink2);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-save {
+  min-width: 112px;
+  min-height: 46px;
+  height: 46px;
+  padding: 0 18px;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-save svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.4;
+}
+
+:root[data-device='computer'] .admin-store-settings-card :is(.admin-settings-lock, .admin-settings-close) {
+  width: 46px;
+  height: 46px;
+  transition: transform 0.35s var(--so-ease);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-lock {
+  border: 0;
+  background: var(--so-frame);
+  color: var(--so-fink);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-close {
+  border: 1px solid var(--so-line2);
+  background: transparent;
+  color: var(--so-ink);
+}
+
+:root[data-device='computer'] .admin-store-settings-card :is(.admin-settings-lock, .admin-settings-close):hover {
+  transform: translateY(-1px);
+}
+
+:root[data-device='computer'] .admin-store-settings-card :is(.admin-settings-lock, .admin-settings-close) svg {
+  width: 16px;
+  height: 16px;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-panels {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-panel {
+  height: auto;
+  min-height: 0;
+  padding: 4px 2px 4px 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  animation: so-rise 0.5s var(--so-ease) both;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-panel:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-section-head {
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-section-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--so-card2);
+  color: var(--so-ink2);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-section-icon svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.9;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-section-head h4 {
+  margin: 0;
+  color: var(--so-ink);
+  font-family: var(--so-font);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-section-head p {
+  margin: 2px 0 0;
+  color: var(--so-ink2);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-settings-section-head p strong {
+  color: var(--so-ink);
+}
+
+/* Scanner: the selected-scanner card, health card and actions. */
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-select {
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 14px;
+  min-height: 76px;
+  padding: 0 14px;
+  border: 1px solid var(--so-line);
+  border-radius: 22px;
+  background: var(--so-card);
+  color: var(--so-ink);
+  transition: transform 0.35s var(--so-ease), border-color 0.3s;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-select:hover {
+  transform: translateY(-1px);
+  border-color: var(--so-line2);
+  background: var(--so-card);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-select:disabled {
+  transform: none;
+  opacity: 0.6;
+  cursor: wait;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-select-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--so-card2);
+  color: var(--so-amber);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-select-icon svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-select small {
+  color: var(--so-ink3);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-select strong {
+  color: var(--so-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-select-action {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--so-ink);
+  color: var(--so-panel);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-health-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--so-line);
+  border-radius: 22px;
+  background: var(--so-card);
+  transition: background-color 0.5s, border-color 0.5s;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-health-card i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: #8c8c8c;
+  box-shadow: none;
+  transition: background-color 0.4s;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-health-card div {
+  flex: 1;
+  gap: 2px;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-health-card strong {
+  color: var(--so-ink);
+  font-family: var(--so-font);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-health-card span {
+  color: var(--so-ink2);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-health-card.is-checking i {
+  background: var(--so-amber);
+  animation: so-breathe 1.2s ease-in-out infinite;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-health-card.is-ready {
+  border-color: color-mix(in srgb, var(--so-amber) 40%, transparent);
+  background: var(--so-ambers);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-health-card.is-ready i { background: var(--so-amber); }
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-health-card.is-ok {
+  border-color: color-mix(in srgb, var(--so-mint) 40%, transparent);
+  background: var(--so-mints);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-health-card.is-ok i { background: var(--so-mint); box-shadow: none; }
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-health-card.is-error {
+  border-color: color-mix(in srgb, var(--so-red) 40%, transparent);
+  background: var(--so-reds);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-health-card.is-error i { background: var(--so-red); box-shadow: none; }
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-health-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-health-actions :is(button, a) {
+  min-width: 118px;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 18px;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-health-actions :is(.admin-ghost-btn) {
+  background: var(--so-card);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-health-actions :is(button, a):disabled {
+  cursor: wait;
+  opacity: 1;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-scanner-health-actions svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Mobile scanner, under a hairline. */
+:root[data-device='computer'] .admin-store-settings-card .admin-mobile-scanner-settings {
+  gap: 14px;
+  margin-top: 8px;
+  padding-top: 22px;
+  border-top: 1px solid var(--so-line);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-mobile-scanner-mode {
+  margin: 6px 0 0;
+  color: var(--so-ink2);
+  font-size: 13px;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-mobile-scanner-actions {
+  justify-content: flex-start;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-mobile-scanner-card {
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 20px;
+  padding: 18px;
+  border: 1px solid var(--so-line);
+  border-radius: 22px;
+  background: var(--so-card);
+  animation: so-rise 0.55s var(--so-ease) both;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-mobile-scanner-qr {
+  border-radius: 16px;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-mobile-scanner-steps ol {
+  gap: 8px;
+  margin: 0 0 14px;
+  padding-left: 20px;
+  color: var(--so-ink2);
+  font-size: 13px;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-mobile-scanner-steps strong {
+  color: var(--so-ink);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-mobile-scanner-link code,
+:root[data-device='computer'] .admin-phone-app-card .admin-mobile-scanner-link code {
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--so-card2);
+  color: var(--so-ink);
+  font-family: var(--so-mono);
+  font-size: 12.5px;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-mobile-scanner-link .admin-ghost-btn {
+  min-width: 104px;
+  height: 42px;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-mobile-scanner-phone {
+  color: var(--so-ink3);
+  font-size: 12.5px;
+}
+
+/* Theme cards, with a small preview of each look. */
+:root[data-device='computer'] .admin-store-settings-card .admin-theme-grid {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  height: auto;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-theme-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 228px;
+  padding: 18px;
+  border: 1px solid var(--so-line);
+  border-radius: 24px;
+  background: var(--so-card);
+  color: var(--so-ink);
+  box-shadow: none;
+  transition: transform 0.35s var(--so-ease), border-color 0.3s, box-shadow 0.3s;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-theme-option::before {
+  content: '';
+  width: 100%;
+  height: 104px;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--so-line);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-theme-option[data-theme-option='dark']::before { background: linear-gradient(135deg, #0b0b0b 0 38%, #141414 38% 100%); }
+:root[data-device='computer'] .admin-store-settings-card .admin-theme-option[data-theme-option='light']::before { background: linear-gradient(135deg, #262626 0 38%, #f2f2f2 38% 100%); }
+:root[data-device='computer'] .admin-store-settings-card .admin-theme-option[data-theme-option='system']::before { background: linear-gradient(135deg, #0b0b0b 0 38%, #141414 38% 69%, #f2f2f2 69% 100%); }
+
+:root[data-device='computer'] .admin-store-settings-card .admin-theme-option:hover {
+  transform: translateY(-1px);
+  border-color: var(--so-line2);
+  box-shadow: none;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-theme-option.is-active {
+  transform: none;
+  border-color: var(--so-ink2);
+  background: var(--so-card);
+  color: var(--so-ink);
+  box-shadow: var(--so-sh1);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-theme-option-icon,
+:root[data-device='computer'] .admin-store-settings-card .admin-theme-option.is-active .admin-theme-option-icon {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  border-radius: 14px;
+  background: var(--so-card2);
+  color: var(--so-ink2);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-theme-option-icon svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.9;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-theme-option strong {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-theme-option small,
+:root[data-device='computer'] .admin-store-settings-card .admin-theme-option.is-active small {
+  min-height: 0;
+  margin: -10px 0 0;
+  color: var(--so-ink2);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-theme-check {
+  top: 12px;
+  right: 12px;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  background: var(--so-ink);
+  color: var(--so-panel);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.3s, transform 0.45s var(--so-spring);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-theme-option.is-active .admin-theme-check {
+  opacity: 1;
+  transform: none;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-theme-check svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+
+/* Platform colours. */
+:root[data-device='computer'] .admin-store-settings-card .admin-source-color-list {
+  display: grid;
+  gap: 10px;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-source-color-row {
+  grid-template-columns: minmax(140px, 1fr) auto;
+  gap: 10px;
+  min-height: 58px;
+  padding: 8px 10px 8px 16px;
+  border: 1px solid var(--so-line);
+  border-radius: 20px;
+  background: var(--so-card);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-source-color-row strong {
+  color: var(--so-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-source-color-swatches {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+:root[data-device='computer'] .admin-store-settings-card :is(.admin-source-color-btn, .admin-source-color-custom) {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  box-shadow: none;
+  outline: 0;
+  transition: transform 0.35s var(--so-spring), box-shadow 0.3s;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-source-color-btn:hover,
+:root[data-device='computer'] .admin-store-settings-card .admin-source-color-custom:hover {
+  transform: scale(1.08);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-source-color-btn[data-source-color='none'] {
+  background: var(--so-card2);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-source-color-btn[data-source-color='none']::after {
+  top: 6px;
+  left: 14px;
+  height: 18px;
+  background: var(--so-red);
+}
+
+:root[data-device='computer'] .admin-store-settings-card :is(.admin-source-color-btn.is-active, .admin-source-color-custom.is-active) {
+  outline: 0;
+  box-shadow: 0 0 0 2px var(--so-panel), 0 0 0 4px var(--so-ink);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-source-color-custom:not(.is-active) {
+  border: 1.5px dashed #22d3ee;
+  background: transparent;
+  color: var(--so-ink);
+}
+
+/* Label printer. */
+:root[data-device='computer'] .admin-store-settings-card .admin-print-helper-options {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--so-line);
+  border-radius: 22px;
+  background: var(--so-card);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-print-helper-options[hidden] {
+  display: none;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-print-helper-toggle {
+  align-items: center;
+  gap: 14px;
+  padding: 12px 12px 12px 14px;
+  border-radius: 16px;
+  transition: background-color 0.25s;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-print-helper-toggle:hover {
+  background: var(--so-card2);
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-print-helper-toggle input {
+  order: 2;
+  margin: 0;
+  accent-color: auto;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-print-helper-toggle span {
+  flex: 1;
+  gap: 2px;
+}
+
+:root[data-device='computer'] .admin-store-settings-card :is(.admin-print-helper-toggle strong, .admin-print-helper-field > span) {
+  color: var(--so-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-print-helper-toggle small {
+  color: var(--so-ink2);
+  font-size: 12.5px;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-print-helper-field {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 280px);
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px 10px 14px;
+}
+
+:root[data-device='computer'] .admin-store-settings-card .admin-print-helper-field .admin-settings-input {
+  min-height: 42px;
+  background: var(--so-card2);
+}
+
+:root[data-device='computer'] .admin-store-settings-card [data-print-helper-panel] > .admin-settings-section-head:not(:first-child) {
+  padding: 4px 2px 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. Account menu, Team accounts and Get the phone app                */
+/* ------------------------------------------------------------------ */
+
+:root[data-device='computer'] .admin-account-card {
+  gap: 12px;
+  width: min(380px, 100%);
+  padding: 26px;
+}
+
+:root[data-device='computer'] .admin-account-who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 6px 0 10px;
+  text-align: center;
+}
+
+:root[data-device='computer'] .admin-account-who .admin-store-profile-avatar {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 8px;
+  background: var(--so-ink);
+  color: var(--so-panel);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+:root[data-device='computer'] .admin-account-who strong {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+:root[data-device='computer'] .admin-account-who > span {
+  color: var(--so-ink3);
+  font-size: 12.5px;
+}
+
+:root[data-device='computer'] .admin-account-who code {
+  font-family: var(--so-mono);
+  font-size: 12.5px;
+}
+
+:root[data-device='computer'] .admin-account-card .admin-account-logout {
+  gap: 10px;
+  min-height: 52px;
+  font-size: 15px;
+}
+
+:root[data-device='computer'] .admin-account-card .admin-account-logout svg {
+  width: 18px;
+  height: 18px;
+}
+
+:root[data-device='computer'] .admin-account-note {
+  margin: 0;
+  color: var(--so-ink2);
+  font-size: 13px;
+  text-align: center;
+}
+
+:root[data-device='computer'] .admin-account-card .admin-ghost-btn {
+  gap: 10px;
+  min-height: 46px;
+}
+
+:root[data-device='computer'] .admin-account-card [data-open-team] {
+  background: var(--so-card);
+}
+
+:root[data-device='computer'] .admin-account-card [data-open-team] svg {
+  width: 17px;
+  height: 17px;
+}
+
+:root[data-admin-theme][data-device='computer'] .admin-account-card .admin-account-cancel {
+  border-color: transparent;
+  background: transparent;
+  color: var(--so-ink2);
+}
+
+:root[data-admin-theme][data-device='computer'] .admin-account-card .admin-account-cancel:hover {
+  color: var(--so-ink);
+}
+
+/* Team accounts. */
+:root[data-device='computer'] .admin-team-card {
+  width: min(480px, 100%);
+  max-height: min(760px, calc(100dvh - 48px));
+  padding: 0;
+  overflow-y: auto;
+}
+
+:root[data-device='computer'] .admin-team-head {
+  gap: 10px;
+  padding: 16px 16px 12px;
+  border: 0;
+  background: var(--so-panel);
+}
+
+:root[data-device='computer'] .admin-team-head h3 {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+:root[data-device='computer'] .admin-team-head .admin-team-back[hidden] {
+  display: grid;
+  visibility: hidden;
+}
+
+:root[data-device='computer'] :is(.admin-team-back, .admin-team-close) {
+  border: 1px solid var(--so-line2);
+  color: var(--so-ink);
+  transition: transform 0.35s var(--so-ease);
+}
+
+:root[data-device='computer'] :is(.admin-team-back, .admin-team-close):hover {
+  transform: translateY(-1px);
+}
+
+:root[data-device='computer'] :is(.admin-team-back, .admin-team-close) svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.2;
+}
+
+:root[data-device='computer'] .admin-team-view {
+  gap: 8px;
+  padding: 4px 16px 18px;
+}
+
+:root[data-device='computer'] .admin-team-form {
+  gap: 14px;
+}
+
+:root[data-device='computer'] .admin-team-list {
+  gap: 8px;
+}
+
+:root[data-device='computer'] .admin-team-row {
+  gap: 12px;
+  min-height: 64px;
+  padding: 0 12px;
+  border: 1px solid var(--so-line);
+  border-radius: 18px;
+  background: var(--so-card);
+  color: var(--so-ink);
+  animation: so-rise 0.5s var(--so-ease) both;
+  transition: transform 0.35s var(--so-ease), border-color 0.3s;
+}
+
+:root[data-device='computer'] .admin-team-row:nth-child(2) { animation-delay: 45ms; }
+:root[data-device='computer'] .admin-team-row:nth-child(3) { animation-delay: 90ms; }
+:root[data-device='computer'] .admin-team-row:nth-child(4) { animation-delay: 135ms; }
+:root[data-device='computer'] .admin-team-row:nth-child(5) { animation-delay: 180ms; }
+:root[data-device='computer'] .admin-team-row:nth-child(n + 6) { animation-delay: 225ms; }
+
+:root[data-device='computer'] .admin-team-row:hover {
+  transform: translateY(-1px);
+  border-color: var(--so-line2);
+}
+
+:root[data-device='computer'] .admin-team-row .admin-store-profile-avatar {
+  width: 40px;
+  height: 40px;
+  background: var(--so-card2);
+  color: var(--so-ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+:root[data-device='computer'] .admin-team-row:has(.is-you) .admin-store-profile-avatar {
+  background: var(--so-ink);
+  color: var(--so-panel);
+}
+
+:root[data-device='computer'] .admin-team-row-copy {
+  gap: 1px;
+}
+
+:root[data-device='computer'] .admin-team-row-copy strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+:root[data-device='computer'] .admin-team-row-copy span {
+  color: var(--so-ink3);
+  font-family: var(--so-mono);
+  font-size: 12px;
+}
+
+:root[data-device='computer'] .admin-team-tags em {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--so-card2);
+  color: var(--so-ink3);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+:root[data-device='computer'] .admin-team-tags em.is-you {
+  background: var(--so-mints);
+  color: var(--so-mint);
+}
+
+:root[data-device='computer'] .admin-team-tags em.is-warn {
+  background: var(--so-ambers);
+  color: var(--so-amber);
+}
+
+:root[data-device='computer'] .admin-team-chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--so-ink3);
+}
+
+:root[data-device='computer'] .admin-team-empty {
+  color: var(--so-ink3);
+  font-size: 13px;
+}
+
+:root[data-device='computer'] .admin-team-add {
+  min-height: 50px;
+  margin-top: 6px;
+  font-size: 15px;
+}
+
+:root[data-device='computer'] .admin-team-add svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.6;
+}
+
+:root[data-device='computer'] .admin-team-person {
+  gap: 14px;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--so-card);
+}
+
+:root[data-device='computer'] .admin-team-person .admin-store-profile-avatar {
+  width: 52px;
+  height: 52px;
+  background: var(--so-card2);
+  color: var(--so-ink);
+  font-size: 20px;
+  font-weight: 650;
+}
+
+:root[data-device='computer'] .admin-team-person strong {
+  font-size: 19px;
+  font-weight: 650;
+}
+
+:root[data-device='computer'] .admin-team-person span {
+  color: var(--so-ink2);
+  font-size: 12.5px;
+}
+
+:root[data-device='computer'] .admin-team-field > span {
+  color: var(--so-ink2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+:root[data-device='computer'] .admin-team-field small {
+  color: var(--so-ink3);
+  font-size: 12px;
+}
+
+:root[data-device='computer'] .admin-team-field .admin-settings-input {
+  min-height: 48px;
+  font-size: 15px;
+}
+
+:root[data-device='computer'] .admin-team-field input[name='id'] {
+  font-family: var(--so-mono);
+  font-size: 14px;
+}
+
+:root[data-device='computer'] .admin-team-switch {
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--so-line);
+  border-radius: 18px;
+  background: var(--so-card);
+}
+
+:root[data-device='computer'] .admin-team-switch input {
+  order: 2;
+}
+
+:root[data-device='computer'] .admin-team-switch span {
+  flex: 1;
+}
+
+:root[data-device='computer'] .admin-team-switch strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+:root[data-device='computer'] .admin-team-switch small {
+  color: var(--so-ink2);
+  font-size: 12.5px;
+}
+
+:root[data-device='computer'] .admin-team-switch:has(input:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+:root[data-device='computer'] .admin-team-switch:has(input:disabled) input {
+  opacity: 1;
+}
+
+:root[data-device='computer'] .admin-team-save {
+  min-height: 52px;
+  font-size: 15px;
+}
+
+:root[data-device='computer'] .admin-team-danger {
+  gap: 8px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--so-line);
+}
+
+:root[data-device='computer'] .admin-team-danger p {
+  color: var(--so-ink3);
+  font-size: 12px;
+  text-align: left;
+}
+
+:root[data-device='computer'] .admin-team-delete {
+  min-height: 48px;
+  border: 1px solid var(--so-red);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--so-red);
+  font-weight: 600;
+  transition: background-color 0.3s, color 0.3s, transform 0.35s var(--so-ease);
+}
+
+:root[data-device='computer'] .admin-team-delete:hover {
+  transform: translateY(-1px);
+}
+
+:root[data-device='computer'] .admin-team-delete.is-armed {
+  background: var(--so-danger-fill);
+  border-color: var(--so-danger-fill);
+  color: #ffffff;
+}
+
+/* Get the phone app. */
+:root[data-device='computer'] .admin-phone-app-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: min(580px, 100%);
+  padding: 26px;
+  border-radius: 32px;
+}
+
+:root[data-device='computer'] .admin-phone-app-card .admin-modal-head {
+  align-items: flex-start;
+}
+
+:root[data-device='computer'] .admin-phone-app-card .admin-modal-head .admin-ghost-btn {
+  min-height: 40px;
+  height: 40px;
+  padding: 0 16px;
+  background: var(--so-card);
+}
+
+:root[data-device='computer'] .admin-phone-app-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px 22px;
+  margin: 0;
+}
+
+:root[data-device='computer'] .admin-phone-app-body .admin-mobile-scanner-steps {
+  display: contents;
+}
+
+:root[data-device='computer'] .admin-phone-app-body .admin-mobile-scanner-qr {
+  grid-row: 1;
+  width: auto;
+  height: auto;
+  padding: 10px;
+  border-radius: 22px;
+  background: var(--so-card2);
+}
+
+:root[data-device='computer'] .admin-phone-app-body .admin-mobile-scanner-qr img {
+  padding: 9px;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+:root[data-device='computer'] .admin-phone-app-body ol {
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--so-ink2);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+:root[data-device='computer'] .admin-phone-app-body ol strong {
+  color: var(--so-ink);
+}
+
+:root[data-device='computer'] .admin-phone-app-body > .admin-mobile-scanner-steps > :not(ol) {
+  grid-column: 1 / -1;
+}
+
+:root[data-device='computer'] .admin-phone-app-note {
+  margin: 0;
+  color: var(--so-ink3);
+  font-size: 12.5px;
+}
+
+:root[data-device='computer'] .admin-phone-app-body .admin-mobile-scanner-link {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+:root[data-device='computer'] .admin-phone-app-body .admin-mobile-scanner-link code {
+  flex: 1;
+  overflow: hidden;
+  background: var(--so-card);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+}
+
+:root[data-device='computer'] .admin-phone-app-body .admin-mobile-scanner-link .admin-primary-btn {
+  min-width: 108px;
+  height: 44px;
+}
+
+:root[data-device='computer'] .admin-phone-app-body [data-phone-app-install] {
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. Phones (html[data-device="phone"]): the dock, the Menu page,     */
+/*    Settings as a page, the sheets and the sign-in sizing.           */
+/* ------------------------------------------------------------------ */
+
+.admin-phone-dock {
+  display: none;
+}
+
+/* The floating dock: Orders, Reprint, Settings, Menu. */
+:root[data-device='phone'] .admin-store-sidebar .admin-phone-dock {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 3;
+  display: flex;
+  max-width: 420px;
+  height: 64px;
+  margin: 0 auto;
+  padding: 6px;
+  box-sizing: border-box;
+  border: 1px solid var(--so-fline);
+  border-radius: 24px;
+  background: var(--so-frame);
+  box-shadow: var(--so-sh2);
+  visibility: visible;
+  pointer-events: auto;
+  animation: so-rise 0.6s var(--so-ease) both;
+}
+
+/* Task screens (scan, label check) have no dock. */
+:root[data-device='phone'] :is(.admin-store-scan-page, .admin-print-label-page) .admin-phone-dock {
+  display: none;
+}
+
+:root[data-device='phone'] .admin-phone-dock-item {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--so-fink2);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.3s;
+}
+
+:root[data-device='phone'] .admin-phone-dock-item[hidden] {
+  display: none;
+}
+
+:root[data-device='phone'] .admin-phone-dock-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 28px;
+  border-radius: 999px;
+}
+
+:root[data-device='phone'] .admin-phone-dock-icon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--so-fon);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.25s, transform 0.45s var(--so-spring);
+}
+
+:root[data-device='phone'] .admin-phone-dock-icon svg {
+  position: relative;
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.45s var(--so-spring);
+}
+
+:root[data-device='phone'] .admin-phone-dock-item:active .admin-phone-dock-icon svg {
+  transform: scale(0.9);
+}
+
+:root[data-device='phone'] .admin-phone-dock-item.is-active {
+  color: var(--so-facc);
+  font-weight: 600;
+}
+
+:root[data-device='phone'] .admin-phone-dock-item.is-active .admin-phone-dock-icon::before {
+  opacity: 1;
+  transform: none;
+}
+
+/* Room above the dock; scrollbars hidden. */
+:root[data-device='phone'] .admin-app.admin-store-home {
+  padding-bottom: calc(98px + env(safe-area-inset-bottom));
+  scrollbar-width: none;
+}
+
+:root[data-device='phone'] .admin-app.admin-store-home:is(.admin-store-scan-page, .admin-print-label-page) {
+  padding-bottom: 0;
+}
+
+:root[data-device='phone'] ::-webkit-scrollbar {
+  display: none;
+}
+
+/* The drawer's dim layer and open button are replaced by the dock. */
+:root[data-device='phone'] .admin-store-sidebar-backdrop,
+:root[data-device='phone'] .admin-store-sidebar-backdrop:not([hidden]) {
+  display: none;
+}
+
+/* The Menu page: the sidebar, full screen, behind the dock. */
+:root[data-device='phone'] .admin-app.admin-store-home .admin-store-sidebar,
+:root[data-device='phone'] .admin-app.admin-store-home.is-sidebar-expanded .admin-store-sidebar {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  align-self: stretch;
+  justify-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: auto;
+  height: auto;
+  max-height: none;
+  padding: calc(env(safe-area-inset-top) + 18px) 14px calc(98px + env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 0;
+  background: var(--so-panel);
+  color: var(--so-ink);
+  box-shadow: none;
+  transform: none;
+  transition: none;
+  visibility: hidden;
+  scrollbar-width: none;
+}
+
+:root[data-device='phone'] .admin-app.admin-store-home.is-sidebar-expanded .admin-store-sidebar {
+  visibility: visible;
+}
+
+:root[data-device='phone'] .admin-store-sidebar :is(.admin-store-sidebar-head, .admin-store-nav-divider, .admin-store-settings-launch),
+:root[data-device='phone'] .admin-store-sidebar .admin-store-sidebar-tools > .admin-store-nav-item:not(.admin-store-app-promo),
+:root[data-device='phone'] .admin-store-sidebar .admin-store-sidebar-nav > a:first-of-type,
+:root[data-device='phone'] .admin-store-sidebar .admin-store-sidebar-footer::before {
+  display: none;
+}
+
+:root[data-device='phone'] .admin-app .admin-store-sidebar .admin-store-sidebar-nav > a.admin-store-nav-item:first-of-type {
+  display: none;
+}
+
+:root[data-device='phone'] .admin-store-sidebar :is(.admin-store-sidebar-tools, .admin-store-sidebar-footer) {
+  display: contents;
+}
+
+:root[data-device='phone'] .is-sidebar-expanded .admin-store-sidebar > :not(.admin-phone-dock),
+:root[data-device='phone'] .is-sidebar-expanded .admin-store-sidebar :is(.admin-store-sidebar-profile, .admin-store-app-promo, .admin-sidebar-build) {
+  animation: so-rise 0.55s var(--so-ease) both;
+}
+
+/* Profile row: opens the account sheet. */
+:root[data-device='phone'] .admin-app .admin-store-sidebar .admin-store-sidebar-profile {
+  order: 1;
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 68px;
+  min-height: 68px;
+  padding: 0 40px 0 12px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--so-card);
+  color: var(--so-ink);
+}
+
+:root[data-device='phone'] .admin-app .admin-store-sidebar .admin-store-sidebar-profile::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  background: var(--so-ink3);
+  -webkit-mask: var(--so-icon-chevron) center / contain no-repeat;
+  mask: var(--so-icon-chevron) center / contain no-repeat;
+}
+
+:root[data-device='phone'] .admin-app .admin-store-sidebar .admin-store-sidebar-profile .admin-store-profile-avatar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  background: var(--so-ink);
+  color: var(--so-panel);
+  font-size: 17px;
+  font-weight: 650;
+}
+
+:root[data-device='phone'] .admin-app .admin-store-sidebar .admin-store-profile-copy {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+}
+
+:root[data-device='phone'] .admin-app .admin-store-sidebar .admin-store-profile-copy strong {
+  overflow: hidden;
+  color: var(--so-ink);
+  font-size: 15.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:root[data-device='phone'] .admin-app .admin-store-sidebar .admin-store-profile-copy small {
+  color: var(--so-ink3);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* "New: Phone app", where the drawer showed it. */
+:root[data-device='phone'] .admin-app .admin-store-sidebar .admin-store-nav-item.admin-store-app-promo:not([hidden]) {
+  order: 2;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 52px;
+  min-height: 52px;
+  margin: 0;
+  padding: 0 16px 0 12px;
+  border: 1px solid var(--so-line2);
+  border-radius: 18px;
+  background: transparent;
+  color: var(--so-ink);
+}
+
+:root[data-device='phone'] .admin-app .admin-store-sidebar .admin-store-app-promo svg {
+  box-sizing: content-box;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  padding: 7.5px;
+  border-radius: 10px;
+  background: var(--so-card2);
+  color: var(--so-ink2);
+}
+
+:root[data-device='phone'] .admin-app .admin-store-sidebar .admin-store-app-promo-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+:root[data-device='phone'] .admin-app .admin-store-sidebar .admin-store-app-promo-copy strong {
+  color: var(--so-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+:root[data-device='phone'] .admin-app .admin-store-sidebar .admin-store-app-promo-copy small {
+  display: none;
+}
+
+:root[data-device='phone'] .admin-app .admin-store-sidebar .admin-store-app-promo-dot {
+  position: static;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: var(--so-mint);
+  box-shadow: none;
+  animation: so-breathe 2.4s ease-in-out infinite;
+}
+
+/* The other pages, as a 3-column grid of tiles. */
+:root[data-device='phone'] .admin-app .admin-store-sidebar .admin-store-sidebar-nav {
+  order: 3;
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  min-height: 0;
+  margin-top: 4px;
+  overflow: visible;
+}
+
+:root[data-device='phone'] .admin-app .admin-store-sidebar .admin-store-sidebar-nav .admin-store-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: auto;
+  height: 96px;
+  min-height: 96px;
+  padding: 24px 4px 0;
+  border: 0;
+  border-radius: 18px;
+  background: var(--so-card);
+  color: var(--so-ink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-align: center;
+  white-space: normal;
+  animation: so-rise 0.55s var(--so-ease) both;
+}
+
+:root[data-device='phone'] .admin-app .admin-store-sidebar .admin-store-sidebar-nav .admin-store-nav-item svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  stroke-width: 2;
+  color: var(--so-ink2);
+}
+
+:root[data-device='phone'] .admin-app .admin-store-sidebar .admin-store-sidebar-nav .admin-store-nav-item > span {
+  display: block;
+}
+
+:root[data-device='phone'] .admin-store-sidebar-nav .admin-store-nav-item:nth-of-type(3) { animation-delay: 40ms; }
+:root[data-device='phone'] .admin-store-sidebar-nav .admin-store-nav-item:nth-of-type(4) { animation-delay: 70ms; }
+:root[data-device='phone'] .admin-store-sidebar-nav .admin-store-nav-item:nth-of-type(5) { animation-delay: 100ms; }
+:root[data-device='phone'] .admin-store-sidebar-nav .admin-store-nav-item:nth-of-type(n + 6) { animation-delay: 130ms; }
+
+:root[data-device='phone'] .admin-app .admin-store-sidebar .admin-sidebar-build {
+  order: 4;
+  display: block;
+  margin: 10px 0 0;
+  padding: 0;
+  color: var(--so-ink3);
+  font-family: var(--so-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* Top bar title: no clipped descenders. */
+:root[data-device='phone'] .admin-store-page-title h1 {
+  line-height: 1.2;
+}
+
+/* Settings: a page of its own on phones, under the dock. */
+:root[data-device='phone'] .admin-store-settings-modal:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 9400;
+  display: block;
+  padding: 0;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-modal-backdrop {
+  display: none;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-store-settings-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  padding: calc(env(safe-area-inset-top) + 18px) 14px calc(98px + env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 0;
+  background: var(--so-panel);
+  color: var(--so-ink);
+  box-shadow: none;
+  animation: so-fade 0.3s var(--so-ease) both;
+  scrollbar-width: none;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal :is(.admin-settings-sidebar, .admin-settings-main, .admin-settings-panels) {
+  display: contents;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal :is(.admin-settings-brand, .admin-settings-nav, .admin-settings-scanner-summary, .admin-settings-header) {
+  display: none;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-settings-panel {
+  display: none;
+  height: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  animation: so-rise 0.55s var(--so-ease) both;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal:not(.is-phone-sub) .admin-settings-panel:is([data-settings-panel='theme'], [data-settings-panel='language']) {
+  display: block;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-settings-panel[data-settings-panel='theme'] { order: 1; }
+:root[data-device='phone'] .admin-store-settings-modal .admin-settings-panel[data-settings-panel='language'] { order: 2; }
+:root[data-device='phone'] .admin-store-settings-modal .admin-settings-phone-row { order: 3; }
+:root[data-device='phone'] .admin-store-settings-modal .admin-settings-phone-note { order: 4; }
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-settings-panel[data-settings-panel='language'] {
+  margin-top: 22px;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-settings-panel[data-settings-panel='language']:first-child,
+:root[data-device='phone'] .admin-store-shell .admin-store-settings-modal .admin-settings-panel[data-settings-panel='language'] {
+  margin-top: 0;
+}
+
+:root[data-device='phone'] .admin-settings-phone-heading {
+  margin: 0 0 8px;
+  padding: 0 6px;
+  color: var(--so-ink3);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* Theme: Dark / Light / System with a gliding thumb. */
+:root[data-device='phone'] .admin-store-settings-modal .admin-theme-grid {
+  position: relative;
+  display: flex;
+  gap: 0;
+  height: 48px;
+  padding: 4px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--so-card);
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-theme-grid::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 999px;
+  background: var(--so-raise);
+  box-shadow: var(--so-sh1);
+  transition: transform 0.5s var(--so-ease);
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-theme-grid:has([data-theme-option='light'].is-active)::before { transform: translateX(100%); }
+:root[data-device='phone'] .admin-store-settings-modal .admin-theme-grid:has([data-theme-option='system'].is-active)::before { transform: translateX(200%); }
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-theme-option,
+:root[data-device='phone'] .admin-store-settings-modal .admin-theme-option.is-active {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 0;
+  height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--so-ink3);
+  box-shadow: none;
+  transform: none;
+  font-size: 13.5px;
+  transition: color 0.3s;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-theme-option.is-active {
+  color: var(--so-ink);
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-theme-option-icon,
+:root[data-device='phone'] .admin-store-settings-modal .admin-theme-option.is-active .admin-theme-option-icon {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  background: none;
+  color: inherit;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-theme-option-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal :is(.admin-theme-option strong, .admin-theme-option-icon) {
+  align-self: center;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-theme-option strong {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-theme-option.is-active strong {
+  font-weight: 600;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal :is(.admin-theme-option small, .admin-theme-check, .admin-language-note) {
+  display: none;
+}
+
+/* Language: a two-row list; the current one has a check. */
+:root[data-device='phone'] .admin-store-settings-modal .admin-language-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--so-card);
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-language-option {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-height: 0;
+  height: 54px;
+  padding: 0 16px 0 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-language-option + .admin-language-option::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 56px;
+  right: 0;
+  height: 1px;
+  background: var(--so-line);
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-language-code,
+:root[data-device='phone'] .admin-store-settings-modal .admin-language-option.is-active .admin-language-code {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--so-card2);
+  color: var(--so-ink2);
+  font-size: 11.5px;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-language-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-language-copy strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-language-option.is-active .admin-language-copy strong {
+  font-weight: 600;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-language-copy small {
+  display: none;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-language-check {
+  position: static;
+  width: 18px;
+  height: 18px;
+  background: none;
+  color: var(--so-ink);
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-language-check svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.4;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-language-option:not(.is-active)::after {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: var(--so-ink3);
+  -webkit-mask: var(--so-icon-chevron) center / contain no-repeat;
+  mask: var(--so-icon-chevron) center / contain no-repeat;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-language-option:not(.is-active) .admin-language-check {
+  display: none;
+}
+
+/* The Platform colors row and the note. */
+:root[data-device='phone'] .admin-settings-phone-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 54px;
+  margin-top: 22px;
+  padding: 0 16px 0 12px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--so-card);
+  color: var(--so-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  animation: so-rise 0.55s var(--so-ease) 120ms both;
+}
+
+:root[data-device='phone'] .admin-settings-phone-row-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--so-card2);
+  color: var(--so-ink2);
+}
+
+:root[data-device='phone'] .admin-settings-phone-row-icon::before,
+:root[data-device='phone'] .admin-settings-phone-chevron {
+  content: '';
+  display: block;
+  width: 17px;
+  height: 17px;
+  background: currentColor;
+  -webkit-mask: var(--so-icon-palette) center / contain no-repeat;
+  mask: var(--so-icon-palette) center / contain no-repeat;
+}
+
+:root[data-device='phone'] .admin-settings-phone-row strong {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+:root[data-device='phone'] .admin-settings-phone-dots {
+  display: flex;
+  flex: none;
+}
+
+:root[data-device='phone'] .admin-settings-phone-dots i {
+  width: 12px;
+  height: 12px;
+  margin-left: -3px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--so-card);
+}
+
+:root[data-device='phone'] .admin-settings-phone-chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--so-ink3);
+  -webkit-mask-image: var(--so-icon-chevron);
+  mask-image: var(--so-icon-chevron);
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-settings-phone-note {
+  margin: 14px 0 0;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 0;
+  color: var(--so-ink3);
+  font-size: 12.5px;
+  animation: so-rise 0.55s var(--so-ease) 160ms both;
+}
+
+/* The Platform colors sub-page, with Save at the bottom. */
+:root[data-device='phone'] .admin-store-settings-modal.is-phone-sub :is(.admin-settings-phone-row, .admin-settings-phone-note) {
+  display: none;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal.is-phone-sub .admin-settings-header {
+  order: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: flex-start;
+  margin: -4px 0 12px;
+  padding: 0;
+  border: 0;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal.is-phone-sub .admin-settings-header > div:not(.admin-settings-header-actions) {
+  order: 1;
+  flex: 1;
+  min-width: 0;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal.is-phone-sub .admin-settings-header h3 {
+  margin: 0;
+  overflow: hidden;
+  color: var(--so-ink);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal.is-phone-sub :is(.admin-settings-header p, .admin-settings-kicker, .admin-settings-lock, .admin-settings-close) {
+  display: none;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-settings-header-actions {
+  display: contents;
+}
+
+:root[data-device='phone'] .admin-settings-phone-back {
+  order: 0;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--so-line2);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--so-ink);
+  cursor: pointer;
+}
+
+:root[data-device='phone'] .admin-settings-phone-back svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal.is-phone-sub .admin-settings-save {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 2;
+  width: auto;
+  min-width: 0;
+  height: 52px;
+  min-height: 52px;
+  border-radius: 999px;
+  font-size: 15px;
+  box-shadow: var(--so-sh1);
+}
+
+:root[data-device='phone'] .admin-store-settings-modal.is-phone-sub .admin-settings-save span {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  clip-path: none;
+}
+
+/* Under the sub-page the dock is hidden: Save takes its place. */
+:root[data-device='phone'] .admin-app:has(.admin-store-settings-modal.is-phone-sub:not([hidden])) .admin-phone-dock {
+  visibility: hidden;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal.is-phone-sub .admin-settings-panel[data-settings-panel='platforms'] {
+  order: 1;
+  display: block;
+  padding-bottom: 0;
+  animation: so-rise 0.45s var(--so-ease) both;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal.is-phone-sub .admin-store-settings-card {
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+}
+
+:root[data-device='phone'] .admin-store-settings-modal [data-settings-panel='platforms'] .admin-settings-section-head {
+  margin: 0 0 12px;
+  padding: 0 6px;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal [data-settings-panel='platforms'] :is(.admin-settings-section-icon, .admin-settings-section-head h4) {
+  display: none;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal [data-settings-panel='platforms'] .admin-settings-section-head p {
+  margin: 0;
+  color: var(--so-ink3);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal [data-store-settings-error]:not([hidden]) {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--so-red);
+  border-radius: 14px;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-source-color-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--so-card);
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-source-color-list > small {
+  display: grid;
+  place-items: center;
+  height: 120px;
+  color: var(--so-ink3);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-source-color-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  min-height: 0;
+  padding: 14px 12px 10px 16px;
+  border: 0;
+  border-top: 1px solid var(--so-line);
+  border-radius: 0;
+  background: transparent;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-source-color-row:first-child {
+  border-top: 0;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-source-color-row strong {
+  color: var(--so-ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-source-color-swatches {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  justify-items: center;
+  gap: 0;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal :is(.admin-source-color-btn, .admin-source-color-custom) {
+  width: 26px;
+  height: 26px;
+  margin: 9px 0;
+  border: 0;
+  box-shadow: none;
+  outline: 0;
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-source-color-btn[data-source-color='none'] {
+  background: var(--so-card2);
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-source-color-btn[data-source-color='none']::after {
+  top: 4px;
+  left: 12px;
+  height: 18px;
+  background: var(--so-red);
+}
+
+:root[data-device='phone'] .admin-store-settings-modal :is(.admin-source-color-btn.is-active, .admin-source-color-custom.is-active) {
+  box-shadow: 0 0 0 2px var(--so-card), 0 0 0 4px var(--so-ink);
+}
+
+:root[data-device='phone'] .admin-store-settings-modal .admin-source-color-custom:not(.is-active) {
+  border: 1.5px dashed #22d3ee;
+  background: transparent;
+  color: var(--so-ink);
+}
+
+/* Sheets: account, team accounts, get the phone app. */
+:root[data-device='phone'] :is(.admin-account-menu, .admin-team-modal, .admin-phone-app-modal):not([hidden]) {
+  z-index: 10000;
+  align-items: end;
+  place-items: end stretch;
+  padding: 8px;
+}
+
+:root[data-device='phone'] :is(.admin-account-card, .admin-team-card, .admin-phone-app-card) {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  max-height: calc(100dvh - 16px);
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 30px;
+  background: var(--so-panel);
+  color: var(--so-ink);
+  box-shadow: var(--so-sh2);
+  animation: so-sheet 0.55s var(--so-ease) both;
+}
+
+:root[data-device='phone'] :is(.admin-account-card, .admin-team-card, .admin-phone-app-card)::before {
+  content: '';
+  display: block;
+  flex: none;
+  align-self: center;
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--so-line2);
+}
+
+/* Account sheet: who, Team accounts, the note, Log out. */
+:root[data-device='phone'] .admin-app .admin-modal-card.admin-account-card,
+:root[data-device='phone'] .admin-modal-card.admin-account-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 10px 16px 16px;
+}
+
+:root[data-device='phone'] .admin-account-who {
+  order: 1;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  margin: 0;
+  padding-right: 56px;
+}
+
+:root[data-device='phone'] .admin-account-who .admin-store-profile-avatar {
+  grid-row: 1 / 3;
+  width: 48px;
+  height: 48px;
+  background: var(--so-ink);
+  color: var(--so-panel);
+  font-size: 18px;
+  font-weight: 650;
+}
+
+:root[data-device='phone'] .admin-account-who strong {
+  align-self: end;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+:root[data-device='phone'] .admin-account-who > span {
+  align-self: start;
+  color: var(--so-ink3);
+  font-size: 0;
+}
+
+:root[data-device='phone'] .admin-account-who code {
+  font-family: var(--so-mono);
+  font-size: 12.5px;
+}
+
+:root[data-device='phone'] .admin-account-card [data-open-team] {
+  order: 2;
+  position: relative;
+  justify-content: flex-start;
+  gap: 12px;
+  height: 52px;
+  min-height: 52px;
+  padding: 0 40px 0 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--so-card);
+  color: var(--so-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+:root[data-device='phone'] .admin-account-card [data-open-team] svg {
+  width: 19px;
+  height: 19px;
+  color: var(--so-ink2);
+}
+
+:root[data-device='phone'] .admin-account-card [data-open-team]::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  width: 16px;
+  height: 16px;
+  background: var(--so-ink3);
+  -webkit-mask: var(--so-icon-chevron) center / contain no-repeat;
+  mask: var(--so-icon-chevron) center / contain no-repeat;
+}
+
+:root[data-device='phone'] .admin-account-note {
+  order: 3;
+  margin: 2px 0 0;
+  color: var(--so-ink3);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+:root[data-device='phone'] .admin-account-note-switch {
+  display: none;
+}
+
+:root[data-device='phone'] .admin-account-card .admin-account-logout {
+  order: 4;
+  gap: 10px;
+  min-height: 52px;
+  font-size: 15px;
+}
+
+:root[data-device='phone'] .admin-account-card .admin-account-logout svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* The sheets' round close buttons (Cancel / Close keep their names). */
+:root[data-admin-theme][data-device='phone'] :is(.admin-account-card .admin-account-cancel, .admin-phone-app-card .admin-modal-head .admin-ghost-btn) {
+  position: absolute;
+  top: 26px;
+  right: 16px;
+  width: 44px;
+  min-width: 0;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--so-line2);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--so-ink);
+  font-size: 0;
+}
+
+:root[data-device='phone'] :is(.admin-account-card .admin-account-cancel, .admin-phone-app-card .admin-modal-head .admin-ghost-btn)::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: var(--so-icon-close) center / contain no-repeat;
+  mask: var(--so-icon-close) center / contain no-repeat;
+}
+
+/* Team accounts sheet. */
+:root[data-device='phone'] .admin-app .admin-modal-card.admin-team-card,
+:root[data-device='phone'] .admin-modal-card.admin-team-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+:root[data-device='phone'] .admin-modal-card.admin-team-card::before {
+  margin-top: 10px;
+}
+
+:root[data-device='phone'] .admin-team-head {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 10px;
+  border: 0;
+  background: var(--so-panel);
+}
+
+:root[data-device='phone'] .admin-team-head h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:root[data-device='phone'] .admin-team-head .admin-team-back[hidden] {
+  display: grid;
+  visibility: hidden;
+}
+
+:root[data-device='phone'] :is(.admin-team-back, .admin-team-close) {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--so-line2);
+  color: var(--so-ink);
+}
+
+:root[data-device='phone'] :is(.admin-team-back, .admin-team-close) svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.2;
+}
+
+:root[data-device='phone'] .admin-team-view {
+  flex: 1 1 auto;
+  gap: 0;
+  min-height: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+
+:root[data-device='phone'] .admin-team-view[data-team-list-view]:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+
+:root[data-device='phone'] .admin-team-list {
+  flex: 1 1 auto;
+  gap: 0;
+  min-height: 0;
+  padding: 0 16px 12px;
+  overflow-y: auto;
+  border-bottom: 1px solid var(--so-line);
+}
+
+:root[data-device='phone'] .admin-team-row {
+  gap: 12px;
+  min-height: 60px;
+  height: 60px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 1px solid var(--so-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--so-ink);
+  animation: so-rise 0.5s var(--so-ease) both;
+}
+
+:root[data-device='phone'] .admin-team-row .admin-store-profile-avatar {
+  width: 40px;
+  height: 40px;
+  background: var(--so-card2);
+  color: var(--so-ink);
+  font-weight: 650;
+}
+
+:root[data-device='phone'] .admin-team-row:has(.is-you) .admin-store-profile-avatar {
+  background: var(--so-ink);
+  color: var(--so-panel);
+}
+
+:root[data-device='phone'] .admin-team-row-copy strong {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+:root[data-device='phone'] .admin-team-row-copy span {
+  color: var(--so-ink3);
+  font-family: var(--so-mono);
+  font-size: 12px;
+}
+
+:root[data-device='phone'] .admin-team-tags em {
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--so-ink3);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:root[data-device='phone'] .admin-team-tags em.is-you { color: var(--so-mint); }
+:root[data-device='phone'] .admin-team-tags em.is-warn { color: var(--so-amber); }
+
+:root[data-device='phone'] .admin-team-chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--so-ink3);
+}
+
+:root[data-device='phone'] .admin-team-add {
+  flex: none;
+  min-height: 52px;
+  margin: 12px 16px 16px;
+  font-size: 15px;
+}
+
+:root[data-device='phone'] .admin-team-form:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 2px 16px 16px;
+}
+
+:root[data-device='phone'] .admin-team-person {
+  gap: 12px;
+  padding: 0;
+  background: none;
+}
+
+:root[data-device='phone'] .admin-team-person .admin-store-profile-avatar {
+  width: 48px;
+  height: 48px;
+  background: var(--so-card2);
+  color: var(--so-ink);
+  font-size: 18px;
+  font-weight: 650;
+}
+
+:root[data-device='phone'] .admin-team-person strong {
+  font-size: 18px;
+  font-weight: 650;
+}
+
+:root[data-device='phone'] .admin-team-person span {
+  color: var(--so-ink3);
+  font-size: 12px;
+}
+
+:root[data-device='phone'] .admin-team-field > span {
+  color: var(--so-ink2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+:root[data-device='phone'] .admin-team-field small {
+  padding-left: 4px;
+  color: var(--so-ink3);
+  font-size: 12px;
+}
+
+:root[data-device='phone'] .admin-team-field .admin-settings-input {
+  min-height: 48px;
+  font-size: 15px;
+}
+
+:root[data-device='phone'] .admin-team-switch {
+  gap: 14px;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--so-card);
+}
+
+:root[data-device='phone'] .admin-team-switch input {
+  order: 2;
+}
+
+:root[data-device='phone'] .admin-team-switch span {
+  flex: 1;
+}
+
+:root[data-device='phone'] .admin-team-switch strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+:root[data-device='phone'] .admin-team-switch small {
+  color: var(--so-ink3);
+  font-size: 12px;
+}
+
+:root[data-device='phone'] .admin-team-save {
+  min-height: 52px;
+  font-size: 15px;
+}
+
+:root[data-device='phone'] .admin-team-danger {
+  gap: 8px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--so-line);
+}
+
+:root[data-device='phone'] .admin-team-danger p {
+  padding: 0 4px;
+  color: var(--so-ink3);
+  font-size: 12px;
+  text-align: left;
+}
+
+:root[data-device='phone'] .admin-team-delete {
+  min-height: 48px;
+  border: 1px solid var(--so-red);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--so-red);
+  font-weight: 600;
+}
+
+:root[data-device='phone'] .admin-team-delete.is-armed {
+  border-color: var(--so-danger-fill);
+  background: var(--so-danger-fill);
+  color: #ffffff;
+}
+
+/* Get the phone app sheet: numbered steps, the link, Copy and Install. */
+:root[data-device='phone'] .admin-app .admin-modal-card.admin-phone-app-card,
+:root[data-device='phone'] .admin-modal-card.admin-phone-app-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 10px 16px 16px;
+  overflow-y: auto;
+}
+
+:root[data-device='phone'] .admin-phone-app-card .admin-modal-head {
+  min-height: 44px;
+  padding-right: 56px;
+}
+
+:root[data-device='phone'] .admin-phone-app-card .admin-modal-head h3 {
+  font-size: 20px;
+}
+
+:root[data-device='phone'] .admin-phone-app-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 16px 8px;
+  margin: 0;
+}
+
+:root[data-device='phone'] .admin-phone-app-body :is(.admin-mobile-scanner-steps, .admin-mobile-scanner-link) {
+  display: contents;
+}
+
+:root[data-device='phone'] .admin-phone-app-body :is(ol, .admin-phone-app-note, code) {
+  grid-column: 1 / -1;
+}
+
+:root[data-device='phone'] .admin-phone-app-body ol {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: so-step;
+}
+
+:root[data-device='phone'] .admin-phone-app-body li {
+  position: relative;
+  display: block;
+  min-height: 24px;
+  padding: 2px 0 0 36px;
+  color: var(--so-ink2);
+  font-size: 13.5px;
+  line-height: 1.45;
+  counter-increment: so-step;
+}
+
+:root[data-device='phone'] .admin-phone-app-body li::before {
+  content: counter(so-step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--so-card2);
+  color: var(--so-ink2);
+  font-family: var(--so-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+:root[data-device='phone'] .admin-phone-app-body li strong {
+  color: var(--so-ink);
+}
+
+:root[data-device='phone'] .admin-phone-app-note {
+  margin: 0;
+  color: var(--so-ink3);
+  font-size: 12.5px;
+}
+
+:root[data-device='phone'] .admin-phone-app-body code {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 14px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: var(--so-card);
+  color: var(--so-ink);
+  font-family: var(--so-mono);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+:root[data-device='phone'] .admin-phone-app-body code::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: var(--so-ink3);
+  -webkit-mask: var(--so-icon-link) center / contain no-repeat;
+  mask: var(--so-icon-link) center / contain no-repeat;
+}
+
+:root[data-device='phone'] .admin-phone-app-body :is([data-phone-app-copy], [data-phone-app-install]) {
+  height: 52px;
+  min-height: 52px;
+  margin: 0;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+:root[data-device='phone'] .admin-phone-app-body [data-phone-app-install] {
+  grid-column: 2;
+  width: auto;
+  font-size: 15px;
+}
+
+:root[data-admin-theme][data-device='phone'] .admin-phone-app-body:has([data-phone-app-install]:not([hidden])) [data-phone-app-copy] {
+  border: 1px solid var(--so-line2);
+  background: transparent;
+  color: var(--so-ink);
+  font-weight: 500;
+}
+
+:root[data-device='phone'] .admin-phone-app-body:has([data-phone-app-install][hidden]) [data-phone-app-copy] {
+  grid-column: 1 / -1;
+}
+
+/* Sign-in on a phone: the same page, sized for 390 wide. */
+:root[data-admin-theme][data-device='phone'] .is-login .admin-login-shell {
+  padding: 24px 20px 64px;
+}
+
+:root[data-admin-theme][data-device='phone'] .is-login .admin-login-brand h1 {
+  font-size: 22px;
+}
+
+:root[data-admin-theme][data-device='phone'] .is-login .admin-employee-login-grid {
+  gap: 18px 4px;
+}
+
+:root[data-admin-theme][data-device='phone'] .is-login .admin-employee-tile {
+  gap: 9px;
+  width: 64px;
+}
+
+:root[data-admin-theme][data-device='phone'] .is-login .admin-employee-tile span {
+  width: 50px;
+  height: 50px;
+  font-size: 18px;
+}
+
+:root[data-admin-theme][data-device='phone'] .is-login .admin-employee-tile strong {
+  font-size: 12px;
+}
+
+:root[data-device='phone'] .admin-employee-login-ring {
+  width: 58px;
+  height: 58px;
+}
+
+/* Shared pages on phones (not the board, not the task screens): a plain
+   title row on top; the dock does the navigation. These pages share the
+   board's body classes, so the board-only phone rules are undone here. */
+:root[data-device='phone'] .is-store-home .admin-app.admin-store-home.admin-store-shell:not(.admin-store-scan-page):not(.admin-print-label-page) {
+  padding: 0 0 calc(98px + env(safe-area-inset-bottom));
+}
+
+:root[data-device='phone'] .is-store-home .admin-store-shell:not(.admin-store-scan-page):not(.admin-print-label-page) .admin-store-workspace {
+  gap: 8px;
+  padding: 0 12px;
+}
+
+:root[data-device='phone'] .is-store-home .admin-store-shell:not(.admin-store-scan-page):not(.admin-print-label-page) .admin-store-topbar {
+  position: static;
+  display: flex;
+  align-items: center;
+  height: auto;
+  min-height: 56px;
+  margin: 0;
+  padding: calc(env(safe-area-inset-top) + 14px) 4px 6px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-device='phone'] .is-store-home .admin-store-shell .admin-store-topbar > .admin-store-page-title {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+:root[data-device='phone'] .is-store-home .admin-store-shell .admin-store-topbar > .admin-store-page-title h1 {
+  margin: 0;
+  overflow: hidden;
+  color: var(--so-ink);
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:root[data-device='phone'] .is-store-home .admin-store-shell .admin-store-topbar :is(.admin-store-page-title p, .admin-store-mobile-menu, .admin-topbar-actions) {
+  display: none;
+}

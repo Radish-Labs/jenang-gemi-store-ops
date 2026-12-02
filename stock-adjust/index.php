@@ -25,6 +25,7 @@ $stockAdjustmentsJsVersion = (string) @filemtime(dirname(__DIR__) . '/stock-adju
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
     <link rel="stylesheet" href="../admin.css?v=<?php echo urlencode($adminCssVersion ?: '1'); ?>">
+    <?php require dirname(__DIR__) . '/store-redesign-head.php'; ?>
 </head>
 <body class="admin-body is-dashboard is-store-home">
     <?php
@@ -57,6 +58,10 @@ $stockAdjustmentsJsVersion = (string) @filemtime(dirname(__DIR__) . '/stock-adju
                         <path d="M6 16V8h8M34 8h8v8M42 32v8h-8M14 40H6v-8M14 17v14M19 17v14M25 17v14M29 17v14M34 17v14"/>
                     </svg>
                     <strong data-stock-scan-status aria-live="polite">Waiting for scan</strong>
+                    <button type="button" class="so-camera-button so-phone-only" data-stock-camera>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg>
+                        Scan with camera
+                    </button>
                 </div>
 
                 <article class="admin-stock-product" data-stock-adjust-product hidden>
@@ -104,6 +109,7 @@ $stockAdjustmentsJsVersion = (string) @filemtime(dirname(__DIR__) . '/stock-adju
     <?php jg_store_ops_shell_close(); ?>
 
     <script src="../store-shell.js?v=<?php echo urlencode($storeShellJsVersion ?: '1'); ?>" defer></script>
+    <script src="../camera-scanner.js?v=<?php echo urlencode((string) @filemtime(dirname(__DIR__) . '/camera-scanner.js')); ?>" defer></script>
     <script src="../stock-adjustments.js?v=<?php echo urlencode($stockAdjustmentsJsVersion ?: '1'); ?>" defer></script>
 </body>
 </html>

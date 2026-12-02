@@ -88,8 +88,14 @@
     if (clearButton) clearButton.hidden = !hasProduct;
     if (!hasProduct) return;
 
-    if (productTag) productTag.textContent = pendingProduct.tag || 'SKU catalog';
-    if (productName) productName.textContent = pendingProduct.name || pendingProduct.sku;
+    if (productTag) {
+      productTag.textContent = pendingProduct.tag || 'SKU catalog';
+      productTag.toggleAttribute('data-no-i18n', Boolean(pendingProduct.tag));
+    }
+    if (productName) {
+      productName.textContent = pendingProduct.name || pendingProduct.sku;
+      productName.setAttribute('data-no-i18n', '');
+    }
     if (productSku) productSku.textContent = pendingProduct.sku;
     if (currentStock) currentStock.textContent = String(pendingProduct.current_stock ?? 0);
     if (quantityLabel) quantityLabel.textContent = String(pendingQuantity);
@@ -128,8 +134,8 @@
         <article class="admin-stock-history-row">
           <span class="admin-stock-history-mark ${isAdd ? 'is-add' : 'is-subtract'}">${sign}${escapeHtml(row.quantity)}</span>
           <div>
-            <strong>${escapeHtml(row.name || row.sku)}</strong>
-            <span>${escapeHtml(row.sku)} · ${escapeHtml(row.created_by || 'Operator')} · ${escapeHtml(row.created_at || '')}${baseNote}</span>
+            <strong data-no-i18n>${escapeHtml(row.name || row.sku)}</strong>
+            <span${row.created_by ? ' data-no-i18n' : ''}>${escapeHtml(row.sku)} · ${escapeHtml(row.created_by || 'Operator')} · ${escapeHtml(row.created_at || '')}${baseNote}</span>
           </div>
           <em>${escapeHtml(row.stock_before)} → ${escapeHtml(row.stock_after)}</em>
         </article>
@@ -380,4 +386,13 @@
   renderPending();
   loadHistory();
   initializeScanner();
+  // On a phone the camera is the scanner: one read, then the product shows here.
+  root.querySelector('[data-stock-camera]')?.addEventListener('click', () => {
+    window.StoreOpsPhoneCamera?.open({
+      onCode: (code) => {
+        window.StoreOpsPhoneCamera.close();
+        handleScan(code);
+      }
+    });
+  });
 })();

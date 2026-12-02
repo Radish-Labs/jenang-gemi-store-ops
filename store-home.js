@@ -319,6 +319,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const boardOverflow = document.querySelector('[data-board-overflow]');
   const boardClock = document.querySelector('[data-board-clock]');
   const dropOffFilter = document.querySelector('[data-dropoff-filter]');
+  // Phones: the board header (counts, All / Drop-off switch) lives in the board area.
+  const phoneProductsLeftCount = document.querySelector('[data-phone-products-left-count]');
+  const phoneCriticalCount = document.querySelector('[data-phone-critical-count]');
+  const phoneDropOffSwitch = document.querySelector('[data-phone-dropoff-switch]');
+  const phoneAllCount = document.querySelector('[data-phone-all-count]');
+  const phoneDropOffCount = document.querySelector('[data-phone-dropoff-count]');
+  const queueNoticeToggle = document.querySelector('[data-queue-notice-toggle]');
   const automationPauseNotice = document.querySelector('[data-automation-pause-notice]');
   const automationPauseTitle = document.querySelector('[data-automation-pause-title]');
   const automationPauseCopy = document.querySelector('[data-automation-pause-copy]');
@@ -553,12 +560,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!settingsError) return;
     const detail = error instanceof Error ? error.message : 'Unable to save platform colors.';
     settingsError.textContent = `Unable to sync platform colors for ${currentEmployee.name}. ${detail}`;
+    // Marked by a flag, not by its wording: the language layer may translate it.
+    settingsError.dataset.error = 'colors';
     settingsError.hidden = false;
   };
 
   const clearSourceColorError = () => {
-    if (!settingsError || !settingsError.textContent.startsWith('Unable to sync platform colors')) return;
+    if (!settingsError || settingsError.dataset.error !== 'colors') return;
     settingsError.textContent = '';
+    delete settingsError.dataset.error;
     settingsError.hidden = true;
   };
 
@@ -1678,7 +1688,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const renderReprintPrompt = (message = 'Start typing to find a customer, or enter the full Order ID.') => {
     if (!reprintResults) return;
-    reprintResults.innerHTML = `<p class="admin-empty">${escapeHtml(message)}</p>`;
+    // Two sentences become a lead line and a quieter second line (phones
+    // show them stacked under an icon); the kind picks that icon.
+    const text = String(message);
+    const split = text.match(/^(.+?\.)\s+(.+)$/);
+    const kind = /…$/.test(text) ? 'searching'
+      : (/unavailable/i.test(text) ? 'error' : (/^No matching/i.test(text) ? 'none' : 'idle'));
+    reprintResults.innerHTML = split
+      ? `<p class="admin-empty" data-prompt="${kind}"><span class="admin-empty-lead">${escapeHtml(split[1])}</span> <span class="admin-empty-more">${escapeHtml(split[2])}</span></p>`
+      : `<p class="admin-empty" data-prompt="${kind}"><span class="admin-empty-lead">${escapeHtml(text)}</span></p>`;
   };
 
   const renderReprintProfiles = (profiles) => {
@@ -1703,8 +1721,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <button type="button" class="admin-reprint-profile-option" data-reprint-profile-index="${index}">
               <span class="admin-reprint-profile-avatar" aria-hidden="true">${escapeHtml(reprintCustomerLabel(customer).charAt(0).toUpperCase() || '?')}</span>
               <span>
-                <strong>${escapeHtml(reprintCustomerLabel(customer))}</strong>
-                <small>${escapeHtml(details || `${orderCount} label order${orderCount === 1 ? '' : 's'}`)}</small>
+                <strong data-no-i18n>${escapeHtml(reprintCustomerLabel(customer))}</strong>
+                ${details ? `<small data-no-i18n>${escapeHtml(details)}</small>` : `<small>${escapeHtml(`${orderCount} label order${orderCount === 1 ? '' : 's'}`)}</small>`}
               </span>
               <em>${escapeHtml(orderCount)}</em>
             </button>
@@ -1723,8 +1741,8 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="admin-reprint-selected-head">
         <button type="button" class="admin-ghost-btn admin-reprint-back" data-reprint-profile-back aria-label="Back to matching customers">Back</button>
         <span>
-          <strong>${escapeHtml(reprintCustomerLabel(customer))}</strong>
-          <small>${escapeHtml(reprintCustomerDetails(customer) || `${orders.length} label order${orders.length === 1 ? '' : 's'}`)}</small>
+          <strong data-no-i18n>${escapeHtml(reprintCustomerLabel(customer))}</strong>
+          ${reprintCustomerDetails(customer) ? `<small data-no-i18n>${escapeHtml(reprintCustomerDetails(customer))}</small>` : `<small>${escapeHtml(`${orders.length} label order${orders.length === 1 ? '' : 's'}`)}</small>`}
         </span>
       </div>
       <div class="admin-reprint-order-list">
@@ -1740,8 +1758,8 @@ document.addEventListener('DOMContentLoaded', () => {
           >
             <time>${escapeHtml(formatReprintDate(order?.created_at))}</time>
             <span>
-              <strong>${escapeHtml(order?.order_id || 'Order')}</strong>
-              <small>${escapeHtml(order?.source?.label || 'Shipping label')}</small>
+              ${order?.order_id ? `<strong data-no-i18n>${escapeHtml(order.order_id)}</strong>` : '<strong>Order</strong>'}
+              ${order?.source?.label ? `<small data-no-i18n>${escapeHtml(order.source.label)}</small>` : '<small>Shipping label</small>'}
             </span>
             ${labelAvailable ? '<em class="admin-reprint-available">Available</em>' : ''}
           </button>
@@ -1783,9 +1801,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
+  const reprintClearButton = document.querySelector('[data-reprint-clear]');
+  const syncReprintClear = () => {
+    const input = reprintInput();
+    if (reprintClearButton) reprintClearButton.hidden = !(input instanceof HTMLInputElement && input.value !== '');
+  };
   const openReprintModal = () => {
     if (!reprintModal) return;
     reprintModal.hidden = false;
+    // Phones show Reprint as its own page; the dock reads this to mark it.
+    document.documentElement.dataset.phonePage = 'reprint';
+    document.dispatchEvent(new CustomEvent('storeops:reprint-open'));
     clearReprintError();
     reprintProfiles = [];
     selectedReprintProfile = null;
@@ -1795,6 +1821,7 @@ document.addEventListener('DOMContentLoaded', () => {
       input.value = '';
       window.setTimeout(() => input.focus(), 40);
     }
+    syncReprintClear();
   };
 
   const closeReprintModal = () => {
@@ -1802,7 +1829,10 @@ document.addEventListener('DOMContentLoaded', () => {
     reprintSearchController?.abort();
     reprintSearchController = null;
     reprintSearchSequence += 1;
+    const wasOpen = Boolean(reprintModal && !reprintModal.hidden);
     if (reprintModal) reprintModal.hidden = true;
+    if (document.documentElement.dataset.phonePage === 'reprint') delete document.documentElement.dataset.phonePage;
+    if (wasOpen) document.dispatchEvent(new CustomEvent('storeops:reprint-close'));
   };
 
   const showReprintError = (message) => {
@@ -2033,6 +2063,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!settingsModal) return;
     if (settingsError) {
       settingsError.textContent = '';
+      delete settingsError.dataset.error;
       settingsError.hidden = true;
     }
     activateSettingsTab(activeSettingsTab);
@@ -2140,6 +2171,25 @@ document.addEventListener('DOMContentLoaded', () => {
     if (criticalCount) criticalCount.textContent = String(listed.filter((order) => isCriticalOrder(order)).length);
     if (startedCount) startedCount.textContent = String(state.orders.filter((order) => order.claimedBy && order.fulfillmentStatus !== 'FULFILLED').length);
     if (fulfillingCount) fulfillingCount.textContent = String(state.orders.filter((order) => !['UNCLAIMED', 'FULFILLED'].includes(order.fulfillmentStatus)).length);
+    if (phoneProductsLeftCount) phoneProductsLeftCount.textContent = String(productsLeftToPackage(listed));
+    if (phoneCriticalCount) {
+      const critical = listed.filter((order) => isCriticalOrder(order)).length;
+      phoneCriticalCount.textContent = String(critical);
+      phoneCriticalCount.parentElement?.classList.toggle('has-critical', critical > 0);
+    }
+    if (phoneDropOffSwitch) {
+      const dropOffCount = listed.filter((order) => orderPresentation.isDropOff(order)).length;
+      phoneDropOffSwitch.dataset.state = dropOffOnly ? 'dropoff' : 'all';
+      phoneDropOffSwitch.title = dropOffOnly
+        ? `Showing ${dropOffCount} drop-off order${dropOffCount === 1 ? '' : 's'}. Click to show all ${listed.length} listed orders.`
+        : `Show only ${dropOffCount} drop-off order${dropOffCount === 1 ? '' : 's'}. This does not change any order status.`;
+      phoneDropOffSwitch.querySelectorAll('[data-phone-dropoff]').forEach((button) => {
+        const pressed = (button.dataset.phoneDropoff === 'dropoff') === dropOffOnly;
+        button.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+      });
+      if (phoneAllCount) phoneAllCount.textContent = String(listed.length);
+      if (phoneDropOffCount) phoneDropOffCount.textContent = String(dropOffCount);
+    }
     if (dropOffFilter) {
       const dropOffCount = listed.filter((order) => orderPresentation.isDropOff(order)).length;
       dropOffFilter.classList.toggle('is-active', dropOffOnly);
@@ -2156,7 +2206,10 @@ document.addEventListener('DOMContentLoaded', () => {
         && !orderPresentation.isCancellationRequested(order);
     }).length;
     const sourceError = orderSourceErrors[0] || '';
-    if (automationPauseNotice) automationPauseNotice.hidden = !automaticArrangementPaused && sourceError === '';
+    if (automationPauseNotice) {
+      automationPauseNotice.hidden = !automaticArrangementPaused && sourceError === '';
+      automationPauseNotice.dataset.tone = sourceError === '' ? 'paused' : 'error';
+    }
     if (automationPauseTitle) {
       automationPauseTitle.textContent = sourceError === ''
         ? 'Automatic arrangement is paused'
@@ -2171,6 +2224,114 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
+  const isPhoneLayout = () => document.documentElement.dataset.device === 'phone';
+
+  // Small pieces of the order card markup (Store Ops 2.0).
+  const orderBadgeIcons = {
+    instant: '<svg class="admin-instant-badge-icon" viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h11v10H9zM20 8h4l3 3v3h-7M1 6h5M2 10h4M3 14h3"/><circle cx="12" cy="16" r="2"/><circle cx="23" cy="16" r="2"/></svg>',
+    dropoff: '<svg class="admin-order-badge-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5h16M5.5 12.5V20h13v-7.5"/></svg>',
+    weekend: '<svg class="admin-order-badge-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5h16M9 3.5v4M15 3.5v4"/></svg>',
+    failed: '<svg class="admin-order-badge-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v7.5M12 18h.01"/></svg>'
+  };
+  const busyOrderActionLabels = new Set(['Auto-arranging…', 'Arranging…', 'Preparing label…', 'Retrying…']);
+  // Shorter wording used only when the full label does not fit on a narrow card.
+  const shortOrderActionLabels = {
+    'Arrangement failed — retry': 'Retry',
+    'Arrangement paused': 'Paused',
+    'Arrange in marketplace': 'In marketplace',
+    'Weekend auto-arranging': 'Auto-arranging',
+    'Arrange manually now': 'Arrange now',
+    'Preparing label…': 'Preparing…'
+  };
+  // Phones: the short labels the one-line order rows use.
+  const phoneOrderActionLabels = {
+    'Start Next': 'Start next',
+    'Accept + arrange': 'Accept',
+    'Manual arrange': 'Arrange',
+    'Arrangement failed — retry': 'Retry',
+    'Auto-arranging…': 'Auto',
+    'Arranging…': 'Arranging',
+    'Preparing label…': 'Preparing',
+    'Retrying…': 'Retrying',
+    'Arrangement paused': 'Paused',
+    'Weekend auto-arranging': 'Auto',
+    'Arrange manually now': 'Arrange now',
+    'Arrange in marketplace': 'Marketplace',
+    'Big Set locked': 'Big Set',
+    'Retry arrange': 'Retry'
+  };
+  const orderActionLabelMarkup = (label) => {
+    const text = String(label || '');
+    const short = shortOrderActionLabels[text];
+    const phone = phoneOrderActionLabels[text];
+    const spinner = busyOrderActionLabels.has(text)
+      ? '<svg class="admin-order-action-spin" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>'
+      : '';
+    return `${spinner}<span class="admin-order-action-label">${escapeHtml(text)}</span>${short ? `<span class="admin-order-action-short">${escapeHtml(short)}</span>` : ''}${phone ? `<span class="admin-order-action-phone">${escapeHtml(phone)}</span>` : ''}`;
+  };
+  // "Pickup Wed, 2 Dec 2026 · 13:00-15:00" on a card: the year is dropped and
+  // the weekday can be hidden when the card is narrow (the title keeps it all).
+  // Phones show only the time, after a small truck.
+  const orderCardPickupParts = (slot) => {
+    const compact = String(slot || '').replace(/\s+(19|20)\d{2}(?=[\s,·]|$)/, '').trim();
+    const weekday = compact.match(/^([A-Za-z]{2,9}),?\s+/);
+    const rest = weekday ? compact.slice(weekday[0].length) : compact;
+    const pieces = rest.split(' · ');
+    const time = pieces.length > 1 && /\d{1,2}[:.]\d{2}/.test(pieces[pieces.length - 1]) ? pieces[pieces.length - 1] : '';
+    const full = weekday
+      ? `Pickup <span class="admin-order-slot-day">${escapeHtml(weekday[0])}</span>${escapeHtml(rest)}`
+      : `Pickup ${escapeHtml(compact)}`;
+    return { full, short: escapeHtml(time || rest) };
+  };
+  const orderClaimIcons = {
+    person: '<svg class="admin-order-claim-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0"/></svg>',
+    truck: '<svg class="admin-order-claim-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>'
+  };
+  // Phones: shorter deadline labels.
+  const phoneDeadlineLabels = { 'Collection due': 'Collect by' };
+
+  // Computers: the cards keep one fixed size, so text that would not fit is
+  // never cut off. Badges, action labels and the bottom line step down to
+  // shorter forms, one at a time, only on the cards that need it.
+  let orderCardFitFrame = 0;
+  const fitOrderCards = () => {
+    orderCardFitFrame = 0;
+    if (!board) return;
+    // Phones: one-line rows. A long source name gives way to the claim, and a
+    // long deadline word gets a little smaller; the ID always shows in full.
+    const fitSteps = isPhoneLayout()
+      ? [
+        ['.admin-order-badges, .admin-order-source, .admin-order-claim, .admin-order-claim-short', ['is-fit-phone-source']],
+        ['.admin-order-deadline', ['is-fit-phone-deadline']]
+      ]
+      : [
+        ['.admin-order-card-top', ['is-fit-badges', 'is-fit-badges-icon', 'is-fit-badges-all']],
+        ['.admin-order-deadline, .admin-start-order-btn', ['is-fit-action']],
+        ['.admin-order-meta, .admin-order-claim', ['is-fit-meta', 'is-fit-meta-source', 'is-fit-meta-day']]
+      ];
+    const allSteps = fitSteps.flatMap(([, classes]) => classes);
+    const overflowing = (card, selector) => Array.from(card.querySelectorAll(selector))
+      .some((node) => node.scrollWidth > node.clientWidth + 0.5);
+    board.querySelectorAll('.admin-order-card').forEach((card) => {
+      card.classList.remove(...allSteps);
+      fitSteps.forEach(([selector, classes]) => {
+        for (const className of classes) {
+          if (!overflowing(card, selector)) break;
+          card.classList.add(className);
+        }
+      });
+    });
+  };
+  const scheduleOrderCardFit = () => {
+    if (orderCardFitFrame) window.cancelAnimationFrame(orderCardFitFrame);
+    // After the language layer has translated the new text (it runs first).
+    orderCardFitFrame = window.requestAnimationFrame(fitOrderCards);
+  };
+  document.fonts?.ready?.then(() => scheduleOrderCardFit()).catch(() => {});
+
+  const boardEmptyIcon = '<span class="admin-board-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 6h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3zM4 10.5h16M10 14h4"/></svg></span>';
+  const boardEmptyMarkup = (message, extraClass = '') => `<div class="admin-board-empty ${extraClass}">${boardEmptyIcon}<p>${message}</p></div>`;
+
   const renderBoardMessage = (message, options = {}) => {
     if (!board) return;
     board.setAttribute('aria-busy', options.loading ? 'true' : 'false');
@@ -2181,10 +2342,11 @@ document.addEventListener('DOMContentLoaded', () => {
           <span class="admin-loading-worm" aria-hidden="true">
             <i></i><i></i><i></i><i></i><i></i>
           </span>
+          <span class="admin-board-skeletons" aria-hidden="true"><i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i><i><b></b><b></b><b></b></i></span>
         </div>
       `;
     } else {
-      board.innerHTML = `<div class="admin-board-empty">${escapeHtml(message)}</div>`;
+      board.innerHTML = `<div class="admin-board-empty admin-board-error" role="alert">${escapeHtml(message)}</div>`;
     }
     renderMetrics();
   };
@@ -2220,9 +2382,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (boardOverflow) boardOverflow.hidden = true;
 
     if (!orders.length) {
+      // Phones have an All / Drop-off switch instead of the "Drop-off only" toggle.
       board.innerHTML = dropOffOnly && allListedOrders.length
-        ? `<div class="admin-board-empty">No drop-off orders waiting. Turn off “Drop-off only” to see all ${allListedOrders.length} listed orders.</div>`
-        : '<div class="admin-board-empty">No listed orders waiting.</div>';
+        ? boardEmptyMarkup(isPhoneLayout() ? 'No drop-off orders waiting.' : `No drop-off orders waiting. Turn off “Drop-off only” to see all ${allListedOrders.length} listed orders.`)
+        : boardEmptyMarkup('No listed orders waiting.');
       renderMetrics();
       refreshSiren();
       return;
@@ -2267,6 +2430,28 @@ document.addEventListener('DOMContentLoaded', () => {
           ? `${order.claimStale ? 'Stale' : 'Claimed'} by ${order.claimedByName}`
           : (order.instant && orderPresentation.isMarketplaceShipmentArranged(order) ? 'Shipment arranged' : order.marketplaceStatus));
       const buttonLabel = order.claimStale ? 'Reclaim' : (claimedBySelf ? 'Resume' : (index === 0 ? 'Start Next' : 'Start'));
+      // Computers show the pickup slot in the card's bottom line, in place of
+      // the plain marketplace status; phones keep it under the deadline.
+      const pickupInMeta = Boolean(pickupSlotLabel) && claimLabel === order.marketplaceStatus;
+      const shipmentArrangedClaim = !cancellationRequested && !order.claimedByName && claimLabel === 'Shipment arranged';
+      const claimClass = cancellationRequested
+        ? 'is-cancellation'
+        : (order.claimedByName
+          ? (order.claimStale ? 'is-stale' : (claimedBySelf ? 'is-self' : 'is-claimed'))
+          : (pickupInMeta ? 'is-pickup' : (shipmentArrangedClaim ? 'is-arranged' : 'is-status')));
+      // Phones show a shorter claim: a name with a person icon, "You",
+      // "Cancel requested", "Arranged" or the pickup time.
+      let claimShort = '';
+      let claimIcon = '';
+      if (cancellationRequested) claimShort = 'Cancel requested';
+      else if (order.claimedByName) {
+        claimShort = claimedBySelf && !order.claimStale ? 'You' : String(order.claimedByName);
+        claimIcon = orderClaimIcons.person;
+      } else if (shipmentArrangedClaim) claimShort = 'Arranged';
+      const pickupParts = pickupInMeta ? orderCardPickupParts(pickupSlotLabel) : null;
+      const claimMarkup = pickupParts
+        ? `<span class="admin-order-claim ${claimClass}" title="${escapeHtml(`Pickup ${pickupSlotLabel}`)}">${orderClaimIcons.truck}<span class="admin-order-claim-full">${pickupParts.full}</span><span class="admin-order-claim-short">${pickupParts.short}</span></span>`
+        : `<span class="admin-order-claim ${claimClass}"${claimShort ? ` title="${escapeHtml(claimLabel)}"` : ''}>${claimIcon}<span class="admin-order-claim-full"${claimClass === 'is-status' ? ' data-no-i18n' : ''}>${escapeHtml(claimLabel)}</span>${claimShort ? `<span class="admin-order-claim-short"${order.claimedByName && claimShort !== 'You' ? ' data-no-i18n' : ''}>${escapeHtml(claimShort)}</span>` : ''}</span>`;
       const cardStyles = customSourceColor
         ? `--order-source-accent: ${escapeHtml(customSourceColor)}; --order-source-border: ${escapeHtml(customSourceColor)}; --order-source-border-hover: ${escapeHtml(customSourceColor)}`
         : '';
@@ -2277,10 +2462,10 @@ document.addEventListener('DOMContentLoaded', () => {
           : (claimedBySelf
             ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>'
             : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>'));
-      let actionButton = `<button type="button" class="admin-start-order-btn ${claimedBySelf ? 'is-resume' : ''} ${order.claimStale ? 'is-reclaim' : ''}" data-start-order="${escapeHtml(order.id)}" ${isLocked ? 'disabled' : ''}>${buttonIcon}<span>${escapeHtml(isLocked ? 'Locked' : buttonLabel)}</span></button>`;
+      let actionButton = `<button type="button" class="admin-start-order-btn ${claimedBySelf ? 'is-resume' : ''} ${order.claimStale ? 'is-reclaim' : ''} ${isLocked ? 'is-locked' : ''} ${!isLocked && buttonLabel === 'Start Next' ? 'is-next' : ''}" data-start-order="${escapeHtml(order.id)}" ${isLocked ? 'disabled' : ''}>${buttonIcon}${orderActionLabelMarkup(isLocked ? 'Locked' : buttonLabel)}</button>`;
       if (cancellationRequested) {
         const marketplaceName = String(order.platform || 'marketplace').trim() || 'marketplace';
-        actionButton = `<button type="button" class="admin-start-order-btn admin-manual-order-btn is-cancellation" title="Cancellation requested — do not process. Resolve it in ${escapeHtml(marketplaceName)}." disabled><span>Handle in ${escapeHtml(marketplaceName)}</span></button>`;
+        actionButton = `<button type="button" class="admin-start-order-btn admin-manual-order-btn is-cancellation" title="Cancellation requested — do not process. Resolve it in ${escapeHtml(marketplaceName)}." disabled><span class="admin-order-action-label">Handle in ${escapeHtml(marketplaceName)}</span><span class="admin-order-action-short">In ${escapeHtml(marketplaceName)}</span><span class="admin-order-action-phone">In ${escapeHtml(marketplaceName)}</span></button>`;
       } else if (shopeeManualRequired) {
         const shopeeDisabled = !bigSetEnabled
           || isLocked
@@ -2305,21 +2490,21 @@ document.addEventListener('DOMContentLoaded', () => {
           : (shopeeDelayed
             ? 'Shopee has delayed this order and has not released shipping options yet.'
             : (order.shopeeArrangementError || 'Arrange this Shopee order from Store Ops.'));
-        actionButton = `<button type="button" class="admin-start-order-btn admin-manual-order-btn is-shopee-action ${manualArrangementNeeded ? 'is-manual-needed' : ''}" data-arrange-shopee="${escapeHtml(order.id)}" title="${escapeHtml(shopeeTitle)}" ${shopeeDisabled ? 'disabled' : ''}><span>${escapeHtml(shopeeLabel)}</span></button>`;
+        actionButton = `<button type="button" class="admin-start-order-btn admin-manual-order-btn is-shopee-action ${manualArrangementNeeded ? 'is-manual-needed' : ''}" data-arrange-shopee="${escapeHtml(order.id)}" title="${escapeHtml(shopeeTitle)}" ${shopeeDisabled ? 'disabled' : ''}>${orderActionLabelMarkup(shopeeLabel)}</button>`;
       } else if (arrangementRetryRequired) {
         const retrying = String(order.arrangementRetryState || '').toLowerCase() === 'retrying';
-        actionButton = `<button type="button" class="admin-start-order-btn admin-manual-order-btn is-arrangement-retry" data-retry-arrangement="${escapeHtml(order.id)}" title="${escapeHtml(order.arrangementRetryError || 'Automatic shipment arrangement exhausted its retries.')}" ${retrying || automaticArrangementPaused ? 'disabled' : ''}><span>${automaticArrangementPaused ? 'Arrangement paused' : (retrying ? 'Retrying…' : 'Arrangement failed — retry')}</span></button>`;
+        actionButton = `<button type="button" class="admin-start-order-btn admin-manual-order-btn is-arrangement-retry" data-retry-arrangement="${escapeHtml(order.id)}" title="${escapeHtml(order.arrangementRetryError || 'Automatic shipment arrangement exhausted its retries.')}" ${retrying || automaticArrangementPaused ? 'disabled' : ''}>${orderActionLabelMarkup(automaticArrangementPaused ? 'Arrangement paused' : (retrying ? 'Retrying…' : 'Arrangement failed — retry'))}</button>`;
       } else if (instantManualLifecycle) {
         const instantAction = orderPresentation.instantArrangementAction(order, {
           enabled: bigSetEnabled,
           locked: isLocked,
           submitting: arrangingInstantOrderIds.has(order.id)
         });
-        actionButton = `<button type="button" class="admin-start-order-btn admin-manual-order-btn is-instant-action" data-arrange-instant="${escapeHtml(order.id)}" title="${escapeHtml(instantAction.error || 'Accept and arrange this Instant shipment.')}" ${instantAction.disabled ? 'disabled' : ''}><span>${escapeHtml(instantAction.label)}</span></button>`;
+        actionButton = `<button type="button" class="admin-start-order-btn admin-manual-order-btn is-instant-action" data-arrange-instant="${escapeHtml(order.id)}" title="${escapeHtml(instantAction.error || 'Accept and arrange this Instant shipment.')}" ${instantAction.disabled ? 'disabled' : ''}>${orderActionLabelMarkup(instantAction.label)}</button>`;
       } else if (pausedUnarranged) {
         actionButton = isWeekendDependent
-          ? `<button type="button" class="admin-start-order-btn admin-paused-order-btn is-weekend-dependent-action" disabled><span>${order.weekendDependentAutoWindowOpen ? 'Weekend auto-arranging' : 'Arrange manually now'}</span></button>`
-          : '<button type="button" class="admin-start-order-btn admin-paused-order-btn" disabled><span>Arrange in marketplace</span></button>';
+          ? `<button type="button" class="admin-start-order-btn admin-paused-order-btn is-weekend-dependent-action" disabled>${orderActionLabelMarkup(order.weekendDependentAutoWindowOpen ? 'Weekend auto-arranging' : 'Arrange manually now')}</button>`
+          : `<button type="button" class="admin-start-order-btn admin-paused-order-btn" disabled>${orderActionLabelMarkup('Arrange in marketplace')}</button>`;
       }
       return `
         <article
@@ -2333,21 +2518,27 @@ document.addEventListener('DOMContentLoaded', () => {
         >
           <button type="button" class="admin-order-preview-trigger" data-preview-order="${escapeHtml(order.id)}" aria-label="Preview order ${escapeHtml(order.id)}"></button>
           <div class="admin-order-card-top">
-            <span class="admin-order-id">${escapeHtml(order.id)}</span>
-            ${isWeekendDependent ? `<span class="admin-weekend-dependent-badge" title="Must be arranged on Saturday before ${escapeHtml(order.weekendDependentCutoff || '12:00')}">Weekend Dependent</span>` : ''}
-            ${arrangementRetryRequired ? `<span class="admin-arrangement-failed-badge" title="${escapeHtml(order.arrangementRetryError || 'Arrangement failed')}">Arrangement failed</span>` : ''}
-            ${isDropOff ? `<span class="admin-dropoff-badge" aria-label="${escapeHtml(handoverDescription)}" title="${escapeHtml(handoverDescription)}">Drop-off</span>` : ''}
-            ${order.instant ? '<span class="admin-instant-badge" role="img" aria-label="Instant shipping order" title="Instant shipping order"><svg viewBox="0 0 32 20" aria-hidden="true" focusable="false"><path class="admin-instant-badge-speed" d="M2 6h5.5M1 10h5M3 14h4.5"/><path class="admin-instant-badge-truck" d="M8.5 6.5h11v7.5h-11zM19.5 9.2h4.1l3.1 3.2V14h-7.2zM22.1 9.2v3.2h4.6"/><circle class="admin-instant-badge-wheel" cx="11.5" cy="15" r="2"/><circle class="admin-instant-badge-wheel" cx="23.5" cy="15" r="2"/></svg><span class="admin-instant-badge-label">Instant</span></span>' : ''}
+            <span class="admin-order-id" data-no-i18n>${escapeHtml(order.id)}</span>
+            <span class="admin-order-badges">${isWeekendDependent ? `<span class="admin-weekend-dependent-badge admin-order-badge" title="Must be arranged on Saturday before ${escapeHtml(order.weekendDependentCutoff || '12:00')}">${orderBadgeIcons.weekend}<span class="admin-order-badge-label">Weekend Dependent</span><span class="admin-order-badge-short">Weekend</span></span>` : ''}
+            ${arrangementRetryRequired ? `<span class="admin-arrangement-failed-badge admin-order-badge" title="${escapeHtml(order.arrangementRetryError || 'Arrangement failed')}">${orderBadgeIcons.failed}<span class="admin-order-badge-label">Arrangement failed</span><span class="admin-order-badge-short">Failed</span></span>` : ''}
+            ${isDropOff ? `<span class="admin-dropoff-badge admin-order-badge" aria-label="${escapeHtml(handoverDescription)}" title="${escapeHtml(handoverDescription)}">${orderBadgeIcons.dropoff}<span class="admin-order-badge-label">Drop-off</span></span>` : ''}
+            ${order.instant ? `<span class="admin-instant-badge admin-order-badge" role="img" aria-label="Instant shipping order" title="Instant shipping order">${orderBadgeIcons.instant}<span class="admin-instant-badge-label admin-order-badge-label">Instant</span></span>` : ''}</span>
           </div>
-          <div class="admin-order-deadline">${order.deadlineLabel ? `<span>${escapeHtml(order.deadlineLabel)}</span>` : ''}${escapeHtml(formatDeadline(order))}${pickupSlotLabel ? `<small>Pickup ${escapeHtml(pickupSlotLabel)}</small>` : ''}</div>
+          <div class="admin-order-deadline">${order.deadlineLabel ? `<span>${phoneDeadlineLabels[order.deadlineLabel] ? `<span class="admin-order-deadline-full">${escapeHtml(order.deadlineLabel)}</span><span class="admin-order-deadline-phone">${escapeHtml(phoneDeadlineLabels[order.deadlineLabel])}</span>` : escapeHtml(order.deadlineLabel)}</span>` : ''}${escapeHtml(formatDeadline(order))}${pickupSlotLabel && !pickupInMeta ? `<small>Pickup ${escapeHtml(pickupSlotLabel)}</small>` : ''}</div>
           <div class="admin-order-meta">
-            <span>${escapeHtml(sourceLabel)}</span>
-            <span>${escapeHtml(claimLabel)}</span>
+            <span class="admin-order-source" data-no-i18n>${escapeHtml(sourceLabel)}</span>
+            ${claimMarkup}
           </div>
           ${actionButton}
         </article>
       `;
     }).join('');
+    scheduleOrderCardFit();
+    // Cards rise in once, when the board first fills; later refreshes
+    // redraw them in place without replaying the entrance.
+    if (!board.hasAttribute('data-board-entered')) {
+      window.setTimeout(() => board.setAttribute('data-board-entered', ''), 1600);
+    }
 
     renderMetrics();
     refreshSiren();
@@ -2356,6 +2547,22 @@ document.addEventListener('DOMContentLoaded', () => {
   dropOffFilter?.addEventListener('click', () => {
     dropOffOnly = !dropOffOnly;
     renderBoard();
+  });
+  // Phones: the same filter, as an All / Drop-off switch.
+  phoneDropOffSwitch?.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target.closest('[data-phone-dropoff]') : null;
+    if (!(target instanceof HTMLElement)) return;
+    const next = target.dataset.phoneDropoff === 'dropoff';
+    if (next === dropOffOnly) return;
+    dropOffOnly = next;
+    renderBoard();
+  });
+  // Phones: the arrangement notice is one line; a tap shows the details.
+  queueNoticeToggle?.addEventListener('click', () => {
+    const expanded = queueNoticeToggle.getAttribute('aria-expanded') !== 'true';
+    queueNoticeToggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    queueNoticeToggle.setAttribute('aria-label', expanded ? 'Hide details' : 'Show details');
+    automationPauseNotice?.classList.toggle('is-expanded', expanded);
   });
 
   const scheduleBoardRender = () => {
@@ -2367,22 +2574,56 @@ document.addEventListener('DOMContentLoaded', () => {
   // cards, so everything fits a small screen. Computers keep their layout.
   const phoneIcons = {
     status: '<path d="M4 7h16M4 12h16M4 17h10"/>',
-    person: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5"/>',
-    truck: '<path d="M3 6.5h11v9H3zM14 9.5h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',
-    customer: '<path d="M4 20v-1.5A4.5 4.5 0 0 1 8.5 14h7a4.5 4.5 0 0 1 4.5 4.5V20"/><circle cx="12" cy="7.5" r="3.5"/>',
-    box: '<path d="M4 7.5 12 4l8 3.5v9L12 20l-8-3.5z"/><path d="m4 7.5 8 3.5 8-3.5M12 11v9"/>',
-    alert: '<path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/>',
-    scan: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10"/>'
+    person: '<path d="M10 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM3.5 20c1-3.4 3.6-5.5 6.5-5.5 1.3 0 2.5.4 3.5 1M15.5 18l2 2 4-4.5"/>',
+    truck: '<path d="M3 6.5h11v9H3zM14 9.5h4l3 3v3h-7zM7 15.7a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM17.5 15.7a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/>',
+    customer: '<path d="M5.5 8.5h13l-1 11.5h-11zM9 8.5V7a3 3 0 0 1 6 0v1.5"/>',
+    box: '<path d="M4 7.5 12 4l8 3.5v9L12 20l-8-3.5zM4 7.5l8 3.5 8-3.5M12 11v9"/>',
+    alert: '<path d="M12 4 2.5 20h19zM12 10v4M12 17h.01"/>',
+    scan: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    lock: '<path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>'
   };
-  const phoneIcon = (name) => `<svg class="admin-phone-icon" viewBox="0 0 24 24" aria-hidden="true">${phoneIcons[name] || ''}</svg>`;
-  const phoneFactRow = (icon, label, value, extraClass = '') => value
-    ? `<li class="admin-phone-fact ${extraClass}">${phoneIcon(icon)}<span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></li>`
+  const phoneIcon = (name, label = '') => (label
+    ? `<svg class="admin-phone-icon" viewBox="0 0 24 24" role="img" aria-label="${escapeHtml(label)}">${phoneIcons[name] || ''}</svg>`
+    : `<svg class="admin-phone-icon" viewBox="0 0 24 24" aria-hidden="true">${phoneIcons[name] || ''}</svg>`);
+  // One fact per row: an icon (named for screen readers) and the value.
+  const phoneFactRow = (icon, label, value, extraClass = '', keepAsIs = false) => value
+    ? `<li class="admin-phone-fact ${extraClass}" title="${escapeHtml(label)}">${phoneIcon(icon, label)}<strong${keepAsIs ? ' data-no-i18n' : ''}>${escapeHtml(value)}</strong></li>`
     : '';
   const phoneItemRows = (rows) => `<ul class="admin-phone-items">${rows.map((row) => `
       <li class="admin-phone-item">
         <b class="admin-phone-qty">${escapeHtml(row.quantity)}×</b>
-        <span><strong>${escapeHtml(row.name)}</strong><small>${escapeHtml(row.note)}</small></span>
+        <span><strong data-no-i18n>${escapeHtml(row.name)}</strong><small><span class="admin-phone-sku" data-no-i18n>${escapeHtml(row.note)}</span>${row.extra ? `<span class="admin-phone-extra">${escapeHtml(row.extra)}</span>` : ''}</small></span>
       </li>`).join('')}</ul>`;
+  // "1h 10m" as big numbers with small units; words ("Delayed") stay whole.
+  const phoneBigDeadlineMarkup = (value) => {
+    const text = String(value || '');
+    const bits = text.match(/\d+\s*[^\d\s]+/g) || [];
+    if (!bits.length || bits.join('').replace(/\s/g, '') !== text.replace(/\s/g, '')) return escapeHtml(text);
+    return bits.map((bit) => {
+      const match = /^(\d+)\s*(.+)$/.exec(bit);
+      return `<span>${escapeHtml(match[1])}</span><small>${escapeHtml(match[2])}</small>`;
+    }).join(' ');
+  };
+  const sourceColorHex = {
+    aqua: '#22d3ee', lime: '#84cc16', amber: '#f59e0b', violet: '#8b5cf6', rose: '#f43f5e', indigo: '#6366f1', slate: '#94a3b8'
+  };
+  // The order's source under its ID in the preview / pick list (shown on phones).
+  const modalSourceNode = document.querySelector('[data-modal-source]');
+  const renderModalSource = (order) => {
+    if (!modalSourceNode) return;
+    const color = colorForSource(sourceKeyFromOrder(order));
+    const hex = isCustomSourceColor(color) ? color : (sourceColorHex[color] || '');
+    modalSourceNode.innerHTML = `<i aria-hidden="true"${hex ? ` style="--modal-source-dot: ${escapeHtml(hex)}"` : ''}></i><span data-no-i18n>${escapeHtml(sourceLabelFromOrder(order))}</span>`;
+  };
+  // Phones keep the preview's footer short: only notes that say what to do.
+  const phonePreviewNote = (order, action) => {
+    if (!action.disabled) return '';
+    if (orderPresentation.isCancellationRequested(order)) return `Cancellation requested. Resolve it in ${String(order?.platform || 'the marketplace')}.`;
+    if (action.label === 'Shipment arrangement required') return 'Accept and arrange it from the order card first.';
+    if (action.label === 'Shipment not arranged') return 'Arrange it in the marketplace first.';
+    return '';
+  };
 
   const renderOrderPreview = (order) => {
     if (!previewStage) return;
@@ -2411,36 +2652,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (modalTitle) modalTitle.textContent = order.id;
     if (modalStepLabel) modalStepLabel.textContent = 'Order preview';
+    renderModalSource(order);
     if (window.JGStoreDevice?.isPhone()) {
+      const phoneNote = phonePreviewNote(order, action);
+      const deadlineText = formatDeadline(order);
+      const locked = action.label === 'Order is locked';
       previewStage.innerHTML = `
-        <section class="admin-phone-summary ${isCriticalOrder(order) && !order.instant ? 'is-deadline-urgent' : ''}">
-          <div class="admin-phone-deadline">
-            ${order.deadlineLabel ? `<span>${escapeHtml(order.deadlineLabel)}</span>` : ''}
-            <strong>${escapeHtml(formatDeadline(order))}</strong>
+        <div class="admin-phone-sheet-body">
+          <section class="admin-phone-summary ${isCriticalOrder(order) && !order.instant ? 'is-deadline-urgent' : ''}">
+            <strong class="admin-phone-big-deadline" aria-label="${escapeHtml(deadlineText)}">${phoneBigDeadlineMarkup(deadlineText)}</strong>
+            ${order.deadlineLabel ? `<span class="admin-phone-deadline-label">${escapeHtml(phoneDeadlineLabels[order.deadlineLabel] || order.deadlineLabel)}</span>` : ''}
+          </section>
+          <ul class="admin-phone-facts">
+            ${phoneFactRow('status', 'Status', order.marketplaceStatus || order.status, 'is-mono', true)}
+            ${phoneFactRow('person', 'Assigned', claimLabel)}
+            ${phoneFactRow('truck', 'Handover', handoverLabel)}
+            ${phoneFactRow('customer', 'Customer', customerName, '', true)}
+            ${phoneFactRow('box', 'Package', packageNumber, 'is-mono', true)}
+            ${phoneFactRow('alert', 'Problem', arrangementIssue, 'is-alert')}
+          </ul>
+          <div class="admin-phone-section-head">
+            <h4 class="admin-phone-section">Products</h4>
+            ${order.items.length ? `<span>${unitCount} unit${unitCount === 1 ? '' : 's'}</span>` : ''}
           </div>
-          <div class="admin-phone-summary-copy">
-            <strong>${escapeHtml(sourceLabel)}</strong>
-            <span>${unitCount} unit${unitCount === 1 ? '' : 's'} · ${lineCount} product${lineCount === 1 ? '' : 's'}</span>
-          </div>
-        </section>
-        <ul class="admin-phone-facts">
-          ${phoneFactRow('status', 'Status', order.marketplaceStatus || order.status)}
-          ${phoneFactRow('person', 'Assigned', claimLabel)}
-          ${phoneFactRow('truck', 'Handover', handoverLabel)}
-          ${phoneFactRow('customer', 'Customer', customerName)}
-          ${phoneFactRow('box', 'Package', packageNumber)}
-          ${phoneFactRow('alert', 'Problem', arrangementIssue, 'is-alert')}
-        </ul>
-        <h4 class="admin-phone-section">Products</h4>
-        ${order.items.length ? phoneItemRows(order.items.map((item) => ({
-          quantity: Math.max(1, Number(item.quantity || 1)),
-          name: item.productName || item.scanProductName || 'Order item',
-          note: String(item.sourceSkus?.[0] || item.sku || item.tag || '').trim() || 'SKU unavailable'
-        }))) : '<p class="admin-preview-empty">No product details are available for this order.</p>'}
+          ${order.items.length ? phoneItemRows(order.items.map((item) => ({
+            quantity: Math.max(1, Number(item.quantity || 1)),
+            name: item.productName || item.scanProductName || 'Order item',
+            note: String(item.sourceSkus?.[0] || item.sku || item.tag || '').trim() || 'SKU unavailable'
+          }))) : '<p class="admin-preview-empty">No product details are available for this order.</p>'}
+        </div>
         <div class="admin-phone-action">
-          ${action.note ? `<small>${escapeHtml(action.note)}</small>` : ''}
+          ${phoneNote ? `<small class="${orderPresentation.isCancellationRequested(order) ? 'is-cancellation' : ''}">${escapeHtml(phoneNote)}</small>` : ''}
           <button type="button" class="admin-primary-btn admin-preview-start" data-preview-start="${escapeHtml(order.id)}" ${action.disabled ? 'disabled' : ''}>
-            <span>${escapeHtml(action.label)}</span>
+            ${locked ? phoneIcon('lock') : ''}<span>${escapeHtml(action.label)}</span>${action.disabled ? '' : phoneIcon('arrow')}
           </button>
         </div>
       `;
@@ -2452,7 +2696,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <svg viewBox="0 0 24 24"><path d="M5 7.5 12 4l7 3.5v9L12 20l-7-3.5z"/><path d="m5 7.5 7 3.5 7-3.5M12 11v9"/></svg>
         </span>
         <div class="admin-preview-hero-copy">
-          <span>${escapeHtml(sourceLabel)}</span>
+          <span data-no-i18n>${escapeHtml(sourceLabel)}</span>
           <strong>${lineCount} product line${lineCount === 1 ? '' : 's'} · ${unitCount} unit${unitCount === 1 ? '' : 's'}</strong>
           <small>Review the complete order before assigning it to yourself.</small>
         </div>
@@ -2463,11 +2707,11 @@ document.addEventListener('DOMContentLoaded', () => {
       </section>
 
       <div class="admin-preview-facts">
-        <div><span>Order status</span><strong>${escapeHtml(order.marketplaceStatus || order.status)}</strong></div>
+        <div><span>Order status</span><strong data-no-i18n>${escapeHtml(order.marketplaceStatus || order.status)}</strong></div>
         <div><span>Assignment</span><strong>${escapeHtml(claimLabel)}</strong></div>
         <div><span>Handover</span><strong>${escapeHtml(handoverLabel)}</strong></div>
-        ${customerName ? `<div><span>Customer</span><strong>${escapeHtml(customerName)}</strong></div>` : ''}
-        ${packageNumber ? `<div><span>Package</span><strong>${escapeHtml(packageNumber)}</strong></div>` : ''}
+        ${customerName ? `<div><span>Customer</span><strong data-no-i18n>${escapeHtml(customerName)}</strong></div>` : ''}
+        ${packageNumber ? `<div><span>Package</span><strong data-no-i18n>${escapeHtml(packageNumber)}</strong></div>` : ''}
         ${arrangementIssue ? `<div class="admin-preview-arrangement-issue"><span>Arrangement issue</span><strong>${escapeHtml(arrangementIssue)}</strong></div>` : ''}
       </div>
 
@@ -2484,7 +2728,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return `
               <article class="admin-preview-product">
                 <span class="admin-preview-product-index">${index + 1}</span>
-                <div><strong>${escapeHtml(productName)}</strong><small>${escapeHtml(sku || 'SKU unavailable')}</small></div>
+                <div><strong data-no-i18n>${escapeHtml(productName)}</strong>${sku ? `<small data-no-i18n>${escapeHtml(sku)}</small>` : '<small>SKU unavailable</small>'}</div>
                 <em>x${escapeHtml(quantity)}</em>
               </article>
             `;
@@ -2523,16 +2767,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const units = orderProductCount(order);
     if (orderSummary) {
       orderSummary.innerHTML = `
-        <section class="admin-phone-summary ${isCriticalOrder(order) && !order.instant ? 'is-deadline-urgent' : ''}">
-          <div class="admin-phone-deadline">
-            ${order.deadlineLabel ? `<span>${escapeHtml(order.deadlineLabel)}</span>` : ''}
-            <strong>${escapeHtml(formatDeadline(order))}</strong>
-          </div>
-          <div class="admin-phone-summary-copy">
-            <strong>${escapeHtml(sourceLabelFromOrder(order))}</strong>
-            <span>${units} unit${units === 1 ? '' : 's'} to grab</span>
-          </div>
-        </section>
+        <div class="admin-phone-pick-stats ${isCriticalOrder(order) && !order.instant ? 'is-deadline-urgent' : ''}">
+          <span><b>${units}</b><small>${units === 1 ? 'unit to grab' : 'units to grab'}</small></span>
+          <span class="admin-phone-pick-deadline"><b>${escapeHtml(formatDeadline(order))}</b>${order.deadlineLabel ? `<small>${escapeHtml(phoneDeadlineLabels[order.deadlineLabel] || order.deadlineLabel)}</small>` : ''}</span>
+        </div>
         ${handover ? `<ul class="admin-phone-facts">${phoneFactRow('truck', 'Handover', handover)}</ul>` : ''}
       `;
     }
@@ -2545,9 +2783,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return {
           quantity: item.quantity || scanQuantity,
           name: item.productName || item.scanProductName || 'Order item',
-          note: skipped > 0
-            ? `${scanSku} · Skip Scan`
-            : (multiplier > 1 ? `Scan ${scanSku} ${multiplier}× per unit (${scanQuantity} scans)` : `Scan ${scanSku || item.sku || ''}`)
+          note: scanSku || String(item.sku || ''),
+          extra: skipped > 0
+            ? 'Skip Scan'
+            : (multiplier > 1 ? `${multiplier}× per unit · ${scanQuantity} scans` : '')
         };
       }));
     }
@@ -2556,14 +2795,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const renderPickStage = (order) => {
     if (modalTitle) modalTitle.textContent = order.id;
     if (modalStepLabel) modalStepLabel.textContent = 'Pick List';
+    renderModalSource(order);
     if (window.JGStoreDevice?.isPhone()) {
       renderPhonePickStage(order);
       return;
     }
     if (orderSummary) {
       orderSummary.innerHTML = `
-        <span><strong>${escapeHtml(sourceLabelFromOrder(order))}</strong> ${escapeHtml(order.marketplaceStatus)}</span>
-        <span><strong>Status</strong> ${escapeHtml(order.status)}</span>
+        <span><strong data-no-i18n>${escapeHtml(sourceLabelFromOrder(order))}</strong> <span data-no-i18n>${escapeHtml(order.marketplaceStatus)}</span></span>
+        <span><strong>Status</strong> <span data-no-i18n>${escapeHtml(order.status)}</span></span>
         ${orderPresentation.isDropOff(order) ? `<span class="admin-dropoff-summary"><strong>Handover</strong> DROP-OFF${order.shippingProviderName ? ` · ${escapeHtml(order.shippingProviderName)}` : ''}</span>` : ''}
         ${order.handoverMethod === 'PICKUP' && orderPresentation.formatHandoverSlot(order) ? `<span><strong>Pickup</strong> ${escapeHtml(orderPresentation.formatHandoverSlot(order))}</span>` : ''}
         <span>${order.deadlineLabel ? `<strong>${escapeHtml(order.deadlineLabel)}</strong> ` : ''}${escapeHtml(formatDeadline(order))}</span>
@@ -2576,14 +2816,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const scanSku = String(item.scanSku || item.sku || '');
         const skipped = Number(item.skipQuantity || (item.skipScan ? scanQuantity : 0));
         const orderedSku = String(item.sku || '');
+        // The SKU sits in its own element so the language layer leaves it alone.
+        const skuMarkup = (sku) => `<span data-no-i18n>${escapeHtml(sku)}</span>`;
         const scanNote = skipped > 0
-          ? `${scanSku} / Skip Scan`
-          : (multiplier > 1 ? `Scan ${scanSku} ${multiplier}X per unit (${scanQuantity} scans)` : `Scan ${scanSku || orderedSku}`);
+          ? `${skuMarkup(scanSku)} / Skip Scan`
+          : (multiplier > 1 ? `Scan ${skuMarkup(scanSku)} ${multiplier}X per unit (${scanQuantity} scans)` : `Scan ${skuMarkup(scanSku || orderedSku)}`);
         return `
           <article class="admin-pick-item">
             <div>
-              <strong>${escapeHtml(item.productName || item.scanProductName)}</strong>
-              <span>${escapeHtml(scanNote)}</span>
+              <strong data-no-i18n>${escapeHtml(item.productName || item.scanProductName)}</strong>
+              <span>${scanNote}</span>
             </div>
             <em>x${escapeHtml(item.quantity || scanQuantity)}</em>
           </article>
@@ -3328,7 +3570,27 @@ document.addEventListener('DOMContentLoaded', () => {
     button.addEventListener('click', () => closeFulfillment(true));
   });
 
-  document.querySelector('[data-open-reprint]')?.addEventListener('click', openReprintModal);
+  // Any [data-open-reprint] opens the Reprint flow: the sidebar item, the
+  // phone dock's Reprint, or anything added later. Other scripts can also call
+  // window.StoreOpsReprint.open() / .close() / .isOpen().
+  document.addEventListener('click', (event) => {
+    const trigger = event.target instanceof Element ? event.target.closest('[data-open-reprint]') : null;
+    if (!trigger) return;
+    if (trigger instanceof HTMLAnchorElement) event.preventDefault();
+    openReprintModal();
+  });
+  window.StoreOpsReprint = Object.freeze({
+    open: openReprintModal,
+    close: closeReprintModal,
+    isOpen: () => Boolean(reprintModal && !reprintModal.hidden)
+  });
+  reprintClearButton?.addEventListener('click', () => {
+    const input = reprintInput();
+    if (!(input instanceof HTMLInputElement)) return;
+    input.value = '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.focus();
+  });
 
   document.querySelector('[data-open-store-settings]')?.addEventListener('click', () => {
     if (compactSidebarQuery.matches) setSidebarExpanded(false, { persist: false });
@@ -3426,6 +3688,7 @@ document.addEventListener('DOMContentLoaded', () => {
   reprintInput()?.addEventListener('input', (event) => {
     window.clearTimeout(reprintSearchTimer);
     clearReprintError();
+    syncReprintClear();
     const query = String(event.target?.value || '').trim();
     if (query.length < 2) {
       reprintSearchController?.abort();
@@ -3485,6 +3748,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
   window.addEventListener('resize', scheduleBoardRender);
+  // The board also changes width without a window resize (the sidebar opens
+  // or closes): lay the columns out again once it settles.
+  if (board && 'ResizeObserver' in window) {
+    let observedBoardWidth = 0;
+    new ResizeObserver((entries) => {
+      const width = Math.round(entries[0]?.contentRect?.width || 0);
+      if (!width || Math.abs(width - observedBoardWidth) < 2) return;
+      const firstMeasure = observedBoardWidth === 0;
+      observedBoardWidth = width;
+      if (!firstMeasure) scheduleBoardRender();
+    }).observe(board);
+  }
   window.addEventListener('storage', (event) => {
     if (event.key === themeStorageKey) {
       applyTheme(event.newValue || 'dark', { persist: false });

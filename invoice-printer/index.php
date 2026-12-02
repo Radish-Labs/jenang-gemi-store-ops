@@ -26,6 +26,7 @@ $invoicePrinterJsVersion = (string) @filemtime(dirname(__DIR__) . '/invoice-prin
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
     <link rel="stylesheet" href="../admin.css?v=<?php echo urlencode($adminCssVersion ?: '1'); ?>">
+    <?php require dirname(__DIR__) . '/store-redesign-head.php'; ?>
 </head>
 <body class="admin-body is-dashboard is-store-home">
     <?php
@@ -45,12 +46,6 @@ $invoicePrinterJsVersion = (string) @filemtime(dirname(__DIR__) . '/invoice-prin
 
             <main class="admin-layout admin-invoice-printer-layout">
                 <section class="admin-panel admin-invoice-printer-panel">
-                    <div class="admin-panel-head">
-                        <div>
-                            <span class="admin-panel-kicker">Order ID</span>
-                            <h3>Print invoice</h3>
-                        </div>
-                    </div>
                     <form class="admin-invoice-printer-form" data-invoice-order-form>
                         <label class="admin-reprint-field">
                             <span>Order ID</span>
@@ -67,7 +62,6 @@ $invoicePrinterJsVersion = (string) @filemtime(dirname(__DIR__) . '/invoice-prin
                 <section class="admin-panel admin-invoice-profile-panel">
                     <div class="admin-panel-head">
                         <div>
-                            <span class="admin-panel-kicker">Profiles</span>
                             <h3>Customer order history</h3>
                         </div>
                     </div>
@@ -85,7 +79,7 @@ $invoicePrinterJsVersion = (string) @filemtime(dirname(__DIR__) . '/invoice-prin
                 </section>
             </main>
 
-            <section class="admin-walkins-print-stage" data-universal-invoice-print-stage aria-hidden="true"></section>
+            <section class="admin-walkins-print-stage" data-universal-invoice-print-stage aria-hidden="true" data-no-i18n></section>
 
     <?php jg_store_ops_shell_close(); ?>
     <script src="../store-shell.js?v=<?php echo urlencode($storeShellJsVersion ?: '1'); ?>" defer></script>

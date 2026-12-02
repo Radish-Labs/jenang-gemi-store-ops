@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   toast.setAttribute('aria-live', 'polite');
   toast.hidden = true;
   toast.innerHTML = `
-    <span class="admin-print-toast-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span>
+    <span class="admin-print-toast-icon" aria-hidden="true"><svg class="admin-print-toast-ok" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><svg class="admin-print-toast-busy" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg><svg class="admin-print-toast-alert" viewBox="0 0 24 24"><path d="M12 6v7.5M12 18h.01"/></svg></span>
     <span class="admin-print-toast-copy"><strong data-toast-title></strong><small data-toast-detail></small></span>
     <button type="button" class="admin-print-toast-reprint" data-toast-reprint>Reprint</button>
     <button type="button" class="admin-print-toast-close" data-toast-close aria-label="Dismiss">
@@ -38,7 +38,15 @@ document.addEventListener('DOMContentLoaded', () => {
     try { window.localStorage.setItem(dismissedKey, String(current?.at || '')); } catch (_error) { /* Optional. */ }
     hide();
   };
+  // Phones say it shorter (the toast sits above the dock).
+  const phoneText = {
+    "Printed. Didn't come out right?": 'Printed',
+    'Sending to the computer again…': 'Sending again…',
+    'Printing on the computer…': 'Printing…',
+    'Reprinted.': 'Reprinted'
+  };
   const setText = (heading, text = '', tone = 'ok') => {
+    if (window.JGStoreDevice?.isPhone() && phoneText[text]) text = phoneText[text];
     title.textContent = heading;
     detail.textContent = text;
     detail.hidden = !text;

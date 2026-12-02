@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const errorNode = $('[data-ms-error]');
   const orderNode = $('[data-ms-order]');
   const progressNode = $('[data-ms-progress]');
+  const progressBar = $('[data-ms-bar]');
   const cameraNode = $('[data-ms-camera]');
   const video = $('[data-ms-video]');
   const cameraMsg = $('[data-ms-camera-msg]');
@@ -41,6 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentSummary = null;
   let currentItems = null;
   let lastStatusSeq = -1;
+  let flashId = 0;
   const { beep, vibrate, unlockAudio, keepAwake } = window.JGCameraScanner;
   let installPrompt = null;
   let installOffered = false;
@@ -140,18 +142,29 @@ document.addEventListener('DOMContentLoaded', () => {
   const renderSummary = (summary) => {
     if (!summary) return;
     currentSummary = summary;
-    progressNode.textContent = `${summary.scanned || 0}/${summary.required || 0}`;
+    const scanned = Number(summary.scanned || 0);
+    const required = Number(summary.required || 0);
+    // Big count over a small total, and the bar beside it.
+    progressNode.innerHTML = `<b>${scanned}</b><small>/${required}</small>`;
+    const complete = required > 0 && scanned >= required;
+    if (progressBar) {
+      progressBar.style.width = `${required > 0 ? Math.min(100, (scanned / required) * 100) : 0}%`;
+      progressBar.classList.toggle('is-complete', complete);
+    }
+    activeNode.classList.toggle('is-complete', complete);
     const previous = new Map((currentItems || []).map((item) => [item.code, Number(item.scanned || 0)]));
     const items = summary.items || [];
     const advanced = items.find((item) => previous.has(item.code) && Number(item.scanned || 0) > previous.get(item.code));
+    if (advanced) flashId += 1;
     currentItems = items;
-    itemsNode.innerHTML = window.JGScanChecklist.render(items.map((item) => ({
+    // Rows update in place, so each scan animates its ring, tick and strike.
+    window.JGScanChecklist.mount(itemsNode, items.map((item) => ({
       key: item.code,
       name: item.name || item.code,
       code: item.code,
       scanned: item.scanned,
       required: item.required
-    })), { flashKey: advanced ? advanced.code : '' });
+    })), { flashKey: advanced ? advanced.code : '', flashId });
     const status = summary.status || {};
     // Only scan outcomes (accepted / problem) are shown; routine computer
     // status lines would just take up space.

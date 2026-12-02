@@ -25,6 +25,7 @@ $storeScanJsVersion = (string) @filemtime(dirname(__DIR__, 2) . '/store-scan.js'
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
     <link rel="stylesheet" href="../../admin.css?v=<?php echo urlencode($adminCssVersion ?: '1'); ?>">
+    <?php require dirname(__DIR__, 2) . '/store-redesign-head.php'; ?>
     <link rel="stylesheet" href="../../scan-checklist.css?v=<?php echo urlencode((string) filemtime(dirname(__DIR__, 2) . '/scan-checklist.css')); ?>">
 </head>
 <body class="admin-body is-dashboard is-store-home">
@@ -33,9 +34,9 @@ $storeScanJsVersion = (string) @filemtime(dirname(__DIR__, 2) . '/store-scan.js'
         'root_prefix' => '../../',
         'active' => 'orders',
         'title' => 'Scan Order',
-        'eyebrow' => 'Store Ops',
+        'eyebrow' => '',
         'description' => 'Product check for the active fulfillment order.',
-        'indicator' => 'Order',
+        'indicator' => '',
         'app_class' => 'admin-store-scan-page',
         'app_attributes' => [
             'data-store-scan' => true,
@@ -46,20 +47,24 @@ $storeScanJsVersion = (string) @filemtime(dirname(__DIR__, 2) . '/store-scan.js'
         <main class="admin-scan-page-layout">
             <section class="admin-panel admin-scan-page-card">
                 <div class="admin-scan-head">
+                    <a class="admin-task-close" href="../" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></a>
                     <div>
-                        <span class="admin-panel-kicker">Barcode Check</span>
-                        <h3>Scan product barcodes</h3>
+                        <h3>Scan Order</h3>
                         <span class="admin-panel-meta" data-scan-order-id>Order</span>
+                        <p class="admin-scan-order-meta" data-scan-order-meta></p>
                     </div>
                     <span class="admin-status-badge" data-scan-progress>0/0</span>
                 </div>
+                <div class="admin-scan-progress-bar" aria-hidden="true"><i data-scan-bar></i></div>
                 <div class="admin-phone-camera" data-phone-camera hidden>
                     <video data-phone-camera-video muted playsinline autoplay></video>
+                    <svg class="admin-phone-camera-frame" viewBox="0 0 260 160" aria-hidden="true"><path d="M1.5 31.5v-14a16 16 0 0 1 16-16h14M228.5 1.5h14a16 16 0 0 1 16 16v14M258.5 128.5v14a16 16 0 0 1-16 16h-14M31.5 158.5h-14a16 16 0 0 1-16-16v-14"/></svg>
+                    <span class="admin-phone-camera-done" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
                     <div class="admin-phone-camera-msg" data-phone-camera-msg hidden>
                         <span data-phone-camera-text>Opening camera…</span>
-                        <button type="button" class="admin-primary-btn" data-phone-camera-retry hidden>Try again</button>
                     </div>
                 </div>
+                <button type="button" class="admin-primary-btn admin-phone-camera-retry" data-phone-camera-retry hidden>Try again</button>
                 <div class="admin-scanner-status-card">
                     <div data-scan-status>
                         <strong>Ready to scan</strong>
@@ -82,6 +87,11 @@ $storeScanJsVersion = (string) @filemtime(dirname(__DIR__, 2) . '/store-scan.js'
                 <p class="admin-sync-status" data-sync-status hidden>Sync pending</p>
                 <p class="admin-form-error" data-scan-error hidden></p>
                 <div class="admin-scan-list" data-scan-list></div>
+                <div class="admin-scan-complete" data-scan-complete hidden>
+                    <svg class="admin-scan-complete-spinner" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>
+                    <span>Opening the label page…</span>
+                    <a class="admin-scan-complete-link" href="../print-label/" data-scan-complete-link><span class="admin-scan-complete-computer">Print label</span><span class="admin-scan-complete-phone">Check the label</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                </div>
             </section>
         </main>
     <?php jg_store_ops_shell_close(); ?>

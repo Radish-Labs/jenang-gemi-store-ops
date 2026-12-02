@@ -25,6 +25,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (content) content.innerHTML = '<p class="admin-empty">This invoice could not be displayed.</p>';
   };
 
+  // One label and value in the information grid; a missing value shows a dimmed dash.
+  // isData: the value is a name, phone, email or address, so the language layer leaves it alone.
+  const metaField = (label, value, isData = false) => {
+    const text = fallback(value);
+    const attrs = text === '—' ? ' class="is-empty"' : (isData ? ' data-no-i18n' : '');
+    return `<article><span>${escapeHtml(label)}</span><strong${attrs}>${escapeHtml(text)}</strong></article>`;
+  };
+
   const statusBadge = (invoice) => {
     if (!invoice.analytics_visible) return '<span class="admin-status-badge admin-status-badge-warn">Hidden from analytics</span>';
     if (!invoice.analytics_included) return '<span class="admin-status-badge admin-status-badge-muted">Already counted elsewhere</span>';
@@ -38,18 +46,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const customer = fallback(invoice.customer_name, invoice.invoice_type === 'whatsapp' ? 'WhatsApp customer' : 'Walk-in customer');
     content.innerHTML = `
       <header class="admin-invoice-detail-head">
-        <div><span>Invoice</span><h2>${escapeHtml(fallback(invoice.invoice_number, 'Unknown invoice'))}</h2></div>
+        <div><h2${invoice.invoice_number ? ' data-no-i18n' : ''}>${escapeHtml(fallback(invoice.invoice_number, 'Unknown invoice'))}</h2></div>
         ${statusBadge(invoice)}
       </header>
       <section class="admin-invoice-detail-meta" aria-label="Invoice information">
-        <article><span>Customer</span><strong>${escapeHtml(customer)}</strong></article>
-        <article><span>Phone</span><strong>${escapeHtml(fallback(invoice.customer_phone))}</strong></article>
-        <article><span>Email</span><strong>${escapeHtml(fallback(invoice.customer_email))}</strong></article>
-        <article><span>Address</span><strong>${escapeHtml(fallback(invoice.customer_address))}</strong></article>
-        <article><span>Sale type</span><strong>${escapeHtml(fallback(invoice.invoice_label || invoice.sale_type))}</strong></article>
-        <article><span>Payment</span><strong>${escapeHtml(fallback(invoice.payment_method))}</strong></article>
-        <article><span>Created by</span><strong>${escapeHtml(fallback(invoice.created_by))}</strong></article>
-        <article><span>Created</span><strong>${escapeHtml(fallback(invoice.created_at))}</strong></article>
+        ${metaField('Customer', customer, Boolean(String(invoice.customer_name || '').trim()))}
+        ${metaField('Phone', invoice.customer_phone, true)}
+        ${metaField('Email', invoice.customer_email, true)}
+        ${metaField('Address', invoice.customer_address, true)}
+        ${metaField('Sale type', invoice.invoice_label || invoice.sale_type)}
+        ${metaField('Payment', invoice.payment_method)}
+        ${metaField('Created by', invoice.created_by, true)}
+        ${metaField('Created', invoice.created_at)}
       </section>
       <section class="admin-invoice-detail-section">
         <h3>Ordered products</h3>
@@ -59,14 +67,15 @@ document.addEventListener('DOMContentLoaded', () => {
             <tbody>${items.length ? items.map((item) => {
               const gross = number(item.sale_price) * number(item.qty);
               const fulfillment = item.skip_scan ? 'No scan required' : (item.scanned ? 'Scanned' : 'Not scanned');
+              const fulfillmentTone = item.skip_scan ? 'is-skip' : (item.scanned ? 'is-scanned' : 'is-unscanned');
               return `<tr>
-                <td class="admin-invoice-detail-product"><strong>${escapeHtml(fallback(item.name, item.sku))}</strong><small>${escapeHtml(fallback(item.sku))}${item.tag ? ` · ${escapeHtml(item.tag)}` : ''}</small></td>
+                <td class="admin-invoice-detail-product"><strong data-no-i18n>${escapeHtml(fallback(item.name, item.sku))}</strong><small data-no-i18n>${escapeHtml(fallback(item.sku))}${item.tag ? ` · ${escapeHtml(item.tag)}` : ''}</small></td>
                 <td>${escapeHtml(item.qty)}</td>
                 <td>${escapeHtml(money(item.sale_price))}</td>
                 <td>${escapeHtml(money(gross))}</td>
                 <td>${number(item.discount_total) > 0 ? `${escapeHtml(money(item.discount_total))} (${escapeHtml(percent(item.discount_rate))})` : '—'}</td>
                 <td><strong>${escapeHtml(money(item.line_total))}</strong></td>
-                <td>${escapeHtml(fulfillment)}</td>
+                <td class="admin-invoice-detail-fulfillment ${fulfillmentTone}">${escapeHtml(fulfillment)}</td>
               </tr>`;
             }).join('') : '<tr><td colspan="7" class="admin-empty">No item lines were saved for this invoice.</td></tr>'}</tbody>
           </table>

@@ -26,6 +26,7 @@ $walkInsJsVersion = (string) @filemtime(dirname(__DIR__) . '/walk-ins.js');
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
     <link rel="stylesheet" href="../admin.css?v=<?php echo urlencode($adminCssVersion ?: '1'); ?>">
+    <?php require dirname(__DIR__) . '/store-redesign-head.php'; ?>
 </head>
 <body class="admin-body is-dashboard is-store-home">
     <?php
@@ -51,10 +52,20 @@ $walkInsJsVersion = (string) @filemtime(dirname(__DIR__) . '/walk-ins.js');
                     <article class="admin-panel admin-walkins-scan-card">
                         <div class="admin-panel-head">
                             <div>
-                                <span class="admin-panel-kicker">Scan SKU</span>
                                 <h3>Add products to invoice</h3>
                             </div>
                             <span class="admin-status-badge" data-walkins-catalog-status>Loading SKUs</span>
+                        </div>
+                        <div class="admin-walkins-scan-row so-phone-only">
+                            <button type="button" class="admin-walkins-scanner-action" data-walkins-scanner-action>
+                                <span class="admin-walkins-scanner-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg>
+                                </span>
+                                <span>
+                                    <strong data-walkins-scanner-title>Connect scanner</strong>
+                                    <small data-walkins-scanner-detail>No scanner selected</small>
+                                </span>
+                            </button>
                         </div>
                         <p class="admin-form-error" data-walkins-error hidden></p>
                     </article>
@@ -62,7 +73,6 @@ $walkInsJsVersion = (string) @filemtime(dirname(__DIR__) . '/walk-ins.js');
                     <article class="admin-panel admin-walkins-customer-card">
                         <div class="admin-panel-head">
                             <div>
-                                <span class="admin-panel-kicker">Customer</span>
                                 <h3>Invoice details</h3>
                             </div>
                             <div class="admin-walkins-panel-actions">
@@ -89,7 +99,6 @@ $walkInsJsVersion = (string) @filemtime(dirname(__DIR__) . '/walk-ins.js');
                     <article class="admin-panel admin-walkins-cart-card">
                         <div class="admin-panel-head">
                             <div>
-                                <span class="admin-panel-kicker">Invoice Items</span>
                                 <h3 data-walkins-item-count>0 items in cart</h3>
                             </div>
                             <button type="button" class="admin-ghost-btn" data-walkins-clear-cart>Clear</button>
@@ -97,7 +106,7 @@ $walkInsJsVersion = (string) @filemtime(dirname(__DIR__) . '/walk-ins.js');
                         <div class="admin-walkins-cart-list" data-walkins-cart-list>
                             <div class="admin-walkins-empty">
                                 <span aria-hidden="true">
-                                    <svg viewBox="0 0 24 24"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M7 12h10M8 9h1M11 9h2M15 9h1M8 15h2M12 15h1M15 15h1"/></svg>
+                                    <svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg>
                                 </span>
                                 <strong>No products added</strong>
                                 <small>Scan a SKU or quick-add a skip-scan product.</small>
@@ -110,13 +119,12 @@ $walkInsJsVersion = (string) @filemtime(dirname(__DIR__) . '/walk-ins.js');
                     <article class="admin-panel admin-walkins-skip-card">
                         <div class="admin-panel-head">
                             <div>
-                                <span class="admin-panel-kicker">Skip-Scan</span>
                                 <h3>Quick add products</h3>
                             </div>
                         </div>
                         <label class="admin-walkins-input-shell admin-walkins-search-shell">
                             <span class="admin-walkins-field-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
                             </span>
                             <input type="search" data-walkins-skip-search placeholder="Search skip-scan SKUs">
                         </label>
@@ -155,8 +163,8 @@ $walkInsJsVersion = (string) @filemtime(dirname(__DIR__) . '/walk-ins.js');
                             <button type="button" data-walkins-payment="Transfer">Transfer</button>
                         </div>
                         <div class="admin-walkins-action-row">
-                            <button type="button" class="admin-ghost-btn admin-walkins-print" data-walkins-print>
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V4h10v4M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v6H7zM17 12h.01"/></svg>
+                            <button type="button" class="admin-ghost-btn admin-walkins-print" data-walkins-print disabled>
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V5h10v4M7 17H6a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1M8 14h8v6H8z"/></svg>
                                 <span>Print Invoice</span>
                             </button>
                             <button type="button" class="admin-primary-btn admin-walkins-complete" data-walkins-complete disabled>Complete sale</button>
@@ -166,7 +174,6 @@ $walkInsJsVersion = (string) @filemtime(dirname(__DIR__) . '/walk-ins.js');
                     <article class="admin-panel admin-walkins-recent-card">
                         <div class="admin-panel-head">
                             <div>
-                                <span class="admin-panel-kicker">Recent</span>
                                 <h3>Walk-in invoices</h3>
                             </div>
                         </div>
@@ -185,15 +192,27 @@ $walkInsJsVersion = (string) @filemtime(dirname(__DIR__) . '/walk-ins.js');
                     </span>
                     <h3 id="walkins-complete-title">Walk-in sale complete</h3>
                     <p>Invoice was created, stock was deducted, and the record was saved to Invoice Records.</p>
-                    <strong data-walkins-complete-invoice>Invoice</strong>
+                    <strong data-walkins-complete-invoice data-no-i18n>Invoice</strong>
                 </section>
             </div>
 
-            <section class="admin-walkins-print-stage" data-walkins-print-stage aria-hidden="true"></section>
+            <div class="admin-walkins-confirm-modal" data-walkins-confirm-modal hidden>
+                <button type="button" class="admin-walkins-confirm-scrim" data-walkins-confirm-cancel aria-label="Cancel" tabindex="-1"></button>
+                <section class="admin-walkins-confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="walkins-new-q">
+                    <p id="walkins-new-q">Clear this invoice and start a new one?</p>
+                    <div class="admin-walkins-confirm-actions">
+                        <button type="button" class="admin-ghost-btn" data-walkins-confirm-cancel>Cancel</button>
+                        <button type="button" class="admin-primary-btn" data-walkins-confirm-ok>OK</button>
+                    </div>
+                </section>
+            </div>
+
+            <section class="admin-walkins-print-stage" data-walkins-print-stage aria-hidden="true" data-no-i18n></section>
 
     <?php jg_store_ops_shell_close(); ?>
     <script src="../store-shell.js?v=<?php echo urlencode($storeShellJsVersion ?: '1'); ?>" defer></script>
     <script src="../invoice-print-layout.js?v=<?php echo urlencode($invoicePrintLayoutJsVersion ?: '1'); ?>" defer></script>
+    <script src="../camera-scanner.js?v=<?php echo urlencode((string) @filemtime(dirname(__DIR__) . '/camera-scanner.js')); ?>" defer></script>
     <script src="../walk-ins.js?v=<?php echo urlencode($walkInsJsVersion ?: '1'); ?>" defer></script>
 </body>
 </html>

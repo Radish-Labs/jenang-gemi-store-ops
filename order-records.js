@@ -171,7 +171,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const selected = new URLSearchParams(window.location.search).get('operator') || '';
     refs.operator.innerHTML = '<option value="">All operators</option>' + operators
       .filter((operator) => operator.id)
-      .map((operator) => `<option value="${escapeHtml(operator.id)}" ${operator.id === selected ? 'selected' : ''}>${escapeHtml(operator.display_name || operator.id)}</option>`)
+      .map((operator) => `<option value="${escapeHtml(operator.id)}" ${operator.id === selected ? 'selected' : ''} data-no-i18n>${escapeHtml(operator.display_name || operator.id)}</option>`)
       .join('');
     state.operatorsReady = true;
   };
@@ -189,10 +189,10 @@ document.addEventListener('DOMContentLoaded', () => {
         data-source-platform="${escapeHtml(record.source_platform)}"
         data-source-account="${escapeHtml(record.source_account)}"
         aria-label="View processed order ${escapeHtml(record.order_id)}">
-        <td><strong>${escapeHtml(record.order_id)}</strong><small><span class="admin-status-badge">Processed</span></small></td>
-        <td><strong>${escapeHtml(record.source_label || record.source_platform)}</strong><small>${escapeHtml(record.source_account === 'default' ? '' : record.source_account)}</small></td>
-        <td><strong class="admin-order-record-customer">${escapeHtml(presentation.customerLabel(record) || '—')}</strong></td>
-        <td><span class="admin-order-record-operator">${escapeHtml(record.processed_by_name || record.processed_by || '-')}</span></td>
+        <td><strong data-no-i18n>${escapeHtml(record.order_id)}</strong><small><span class="admin-status-badge">Processed</span></small></td>
+        <td><strong data-no-i18n>${escapeHtml(record.source_label || record.source_platform)}</strong><small data-no-i18n>${escapeHtml(record.source_account === 'default' ? '' : record.source_account)}</small></td>
+        <td><strong class="admin-order-record-customer" data-no-i18n>${escapeHtml(presentation.customerLabel(record) || '—')}</strong></td>
+        <td><span class="admin-order-record-operator" data-no-i18n>${escapeHtml(record.processed_by_name || record.processed_by || '-')}</span></td>
         <td><span class="admin-order-record-scan${record.scan_error_count ? ' is-error' : ''}">${escapeHtml(presentation.scanLabel(record))}</span>${record.scan_error_count ? `<small class="is-error">${escapeHtml(record.scan_error_count)} scan issue${record.scan_error_count === 1 ? '' : 's'}</small>` : ''}</td>
         <td>${escapeHtml(formatTime(record.fulfilled_at))}</td>
         <td><span class="admin-order-record-duration${record.duration_seconds == null ? ' is-missing' : ''}">${escapeHtml(record.duration_label || '—')}</span></td>
@@ -215,7 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <header><span>${items.length} product line${items.length === 1 ? '' : 's'}</span><strong>${escapeHtml(units)} unit${units === 1 ? '' : 's'} total</strong></header>
         ${items.map((item) => `
           <div class="admin-order-record-item">
-            <span><strong>${escapeHtml(item.product_name || item.name || item.sku || 'Order item')}</strong><small>${escapeHtml(item.sku || 'SKU unavailable')}</small></span>
+            <span><strong${item.product_name || item.name || item.sku ? ' data-no-i18n' : ''}>${escapeHtml(item.product_name || item.name || item.sku || 'Order item')}</strong><small${item.sku ? ' data-no-i18n' : ''}>${escapeHtml(item.sku || 'SKU unavailable')}</small></span>
             <em>${escapeHtml(item.quantity)}×</em>
           </div>
         `).join('')}
@@ -241,6 +241,7 @@ document.addEventListener('DOMContentLoaded', () => {
         label: 'Order claimed',
         at: claim?.created_at || '',
         note: claim?.employee_name || claim?.employee_id || 'Waiting for an operator',
+        noteIsData: Boolean(claim?.employee_name || claim?.employee_id),
         complete: Boolean(claim?.created_at),
         badge: 'Start'
       },
@@ -249,6 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
         label: 'Label printed',
         at: printed?.created_at || '',
         note: printed?.employee_name || printed?.employee_id || 'Waiting for print confirmation',
+        noteIsData: Boolean(printed?.employee_name || printed?.employee_id),
         complete: Boolean(printed?.created_at),
         badge: printed?.created_at && claim?.created_at ? elapsedLabel(claim.created_at, printed.created_at) : 'Waiting'
       },
@@ -259,6 +261,7 @@ document.addEventListener('DOMContentLoaded', () => {
         note: pickupComplete
           ? 'Actual courier pickup'
           : (lifecycle.scheduled_pickup_label || (scheduledPickup ? 'Scheduled pickup window' : 'Waiting for marketplace pickup')),
+        noteIsData: !pickupComplete && Boolean(lifecycle.scheduled_pickup_label),
         complete: pickupComplete,
         scheduled: !pickupComplete && Boolean(scheduledPickup),
         badge: pickupComplete
@@ -283,7 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <span class="admin-order-record-event-marker">${eventIcon(stage.kind)}</span>
           <div>
             <header><strong>${escapeHtml(stage.label)}</strong><time>${stage.at ? escapeHtml(formatTime(stage.at)) : 'Not yet'}</time></header>
-            <span>${escapeHtml(stage.note)}</span>
+            <span${stage.noteIsData ? ' data-no-i18n' : ''}>${escapeHtml(stage.note)}</span>
           </div>
           <em>${escapeHtml(stage.badge)}</em>
         </article>
@@ -314,11 +317,14 @@ document.addEventListener('DOMContentLoaded', () => {
       && item.source_platform === row.dataset.sourcePlatform
       && item.source_account === row.dataset.sourceAccount);
     if (!orderId || !record) return;
-    if (refs.drawerTitle) refs.drawerTitle.textContent = orderId;
+    if (refs.drawerTitle) {
+      refs.drawerTitle.textContent = orderId;
+      refs.drawerTitle.setAttribute('data-no-i18n', '');
+    }
     if (refs.drawerMeta) refs.drawerMeta.innerHTML = `
-      <span>${escapeHtml(record.source_label)}</span>
-      ${record.customer_name ? `<span>${escapeHtml(record.customer_name)}</span>` : ''}
-      <span>${escapeHtml(record.processed_by_name || record.processed_by || 'Operator')}</span>
+      <span data-no-i18n>${escapeHtml(record.source_label)}</span>
+      ${record.customer_name ? `<span data-no-i18n>${escapeHtml(record.customer_name)}</span>` : ''}
+      <span${record.processed_by_name || record.processed_by ? ' data-no-i18n' : ''}>${escapeHtml(record.processed_by_name || record.processed_by || 'Operator')}</span>
       <span>${escapeHtml(record.duration_label && record.duration_label !== '-' ? `${record.duration_label} processing` : 'Timing unavailable')}</span>
       <time>${escapeHtml(formatTime(record.fulfilled_at))}</time>
     `;

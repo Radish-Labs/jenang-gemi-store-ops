@@ -131,9 +131,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const status = String(message.status || '');
     const error = String(message.error || '');
+    // The label page's status may be shown in Bahasa Indonesia; classify it by
+    // the English phrase it came from.
+    const i18n = window.StoreOpsI18n;
+    const statusKey = i18n && typeof i18n.en === 'function' ? i18n.en(status) : status;
     if (message.confirm) report('confirm', error);
-    else if (/attention/i.test(status)) report('attention', error || status);
-    else if (/not printed|unavailable|failed|not sent|missing/i.test(status)) report('failed', error || status);
+    else if (/attention/i.test(statusKey)) report('attention', error || status);
+    else if (/not printed|unavailable|failed|not sent|missing/i.test(statusKey)) report('failed', error || status);
     else report('printing', status);
   });
 

@@ -4,9 +4,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const menu = document.querySelector('[data-account-menu]');
   if (!menu) return;
   const open = () => {
-    // On a phone the sidebar is drawn over the page; close it first.
+    // A narrow computer draws the sidebar over the page; close it first. On a
+    // phone the account sheet opens over the Menu page, which stays behind it.
     const backdrop = document.querySelector('[data-store-sidebar-backdrop]');
-    if (backdrop && !backdrop.hidden) backdrop.click();
+    if (backdrop && !backdrop.hidden && document.documentElement.dataset.device !== 'phone') backdrop.click();
     menu.hidden = false;
     menu.querySelector('.admin-account-logout')?.focus();
   };

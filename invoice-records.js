@@ -113,18 +113,18 @@ document.addEventListener('DOMContentLoaded', () => {
         <tr class="admin-invoice-record-row ${isHidden ? 'is-analytics-hidden' : ''} ${!isHidden && !isIncluded ? 'is-analytics-excluded' : ''}" data-invoice-detail-url="${escapeHtml(detailUrl)}" tabindex="0" role="link" aria-label="View invoice ${escapeHtml(invoice.invoice_number)}">
           <td>
             <button type="button" class="admin-invoice-eye-btn ${isHidden ? 'is-hidden' : ''}" data-toggle-analytics="${escapeHtml(invoice.invoice_number)}" aria-label="${isHidden ? 'Show invoice in analytics' : 'Hide invoice from analytics'}" title="${isHidden ? 'Show in analytics' : 'Hide from analytics'}">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/><path class="admin-invoice-eye-slash" d="M4.5 4.5l15 15"/></svg>
             </button>
           </td>
-          <td><a class="admin-invoice-record-link" href="${escapeHtml(detailUrl)}"><strong>${escapeHtml(invoice.invoice_number)}</strong></a>${invoiceStatusBadge(invoice)}</td>
-          <td><span>${escapeHtml(customer)}</span><small>${escapeHtml(contact)}</small></td>
+          <td><a class="admin-invoice-record-link" href="${escapeHtml(detailUrl)}"><strong data-no-i18n>${escapeHtml(invoice.invoice_number)}</strong></a>${invoiceStatusBadge(invoice)}</td>
+          <td><span${invoice.customer_name ? ' data-no-i18n' : ''}>${escapeHtml(customer)}</span><small data-no-i18n>${escapeHtml(contact)}</small></td>
           <td>${escapeHtml(invoice.invoice_label || invoice.sale_type || '')}</td>
           <td>${escapeHtml(invoice.item_count || 0)}</td>
           <td><strong>${formatRupiah(invoice.total)}</strong></td>
           <td>${escapeHtml(invoice.created_at || '')}</td>
           <td>
             <button type="button" class="admin-ghost-btn admin-invoice-print-btn" data-print-invoice="${escapeHtml(invoice.invoice_number)}">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V4h10v4M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v6H7zM17 12h.01"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V5h10v4M7 17H6a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1M8 14h8v6H8z"/></svg>
               <span>Print</span>
             </button>
           </td>

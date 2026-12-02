@@ -138,7 +138,7 @@
             <div class="admin-po-summary-id">
               <span>${escapeHtml(statusLabel(order.status))}</span>
               <strong>${escapeHtml(order.po_number || 'Purchase order')}</strong>
-              <small>${escapeHtml(String(order.placed_at || '').slice(0, 16))} · ${formatInteger(order.line_count || 0)} product lines</small>
+              <small>${escapeHtml(String(order.placed_at || '').slice(0, 16))} · ${formatInteger(order.line_count || 0)} product line${Number(order.line_count || 0) === 1 ? '' : 's'}</small>
             </div>
             <div class="admin-po-summary-progress">
               <span><b>${formatInteger(order.received_qty || 0)}</b> of ${formatInteger(order.ordered_qty || 0)} units stocked</span>

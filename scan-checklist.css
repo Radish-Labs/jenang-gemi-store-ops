@@ -71,3 +71,241 @@
 .jg-check-alert b { margin-right: 4px; }
 .jg-check-note { color: var(--jg-muted); }
 .jg-checklist-empty { margin: 0; padding: 14px; color: var(--jg-muted, #9aa0ab); text-align: center; }
+
+/* The ring is drawn only where the Store Ops 2.0 rows below apply. */
+.jg-check-ring { display: none; }
+
+/* ---------- Store Ops 2.0: computer scan page ----------
+   Rows on a thin line; a progress ring that fills, gets a tick and strikes
+   the name through when a product is done. The phone keeps the look above. */
+html[data-device="computer"] .admin-store-scan-page .jg-checklist {
+  gap: 0;
+}
+html[data-device="computer"] .admin-store-scan-page .jg-check {
+  position: relative;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 14px;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--so-ink);
+  animation: so-rise 0.5s var(--so-ease) calc(var(--jg-index, 0) * 45ms) backwards;
+}
+html[data-device="computer"] .admin-store-scan-page .jg-check::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: var(--so-line);
+}
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check.is-flash {
+  animation: so-rise 0.5s var(--so-ease) calc(var(--jg-index, 0) * 45ms) backwards, jg-row-flash 0.9s ease-out both;
+}
+@keyframes jg-row-flash {
+  from { background-color: var(--so-mints); }
+  to { background-color: transparent; }
+}
+html[data-device="computer"] .admin-store-scan-page .jg-check-box {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 0;
+  background: none;
+}
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check.is-complete .jg-check-box { background: none; }
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check-box > svg:not(.jg-check-ring) { display: none; }
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check-ring {
+  display: block;
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: none;
+}
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-ring-track {
+  fill: none;
+  stroke: var(--so-line2);
+  stroke-width: 2;
+}
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-ring-arc {
+  fill: none;
+  stroke: var(--so-mint);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 69.12;
+  stroke-dashoffset: calc(69.12 * (1 - var(--jg-progress, 0)));
+  opacity: min(1, calc(var(--jg-progress, 0) * 1000));
+  transition: stroke-dashoffset 0.55s var(--so-ease);
+}
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-ring-fill {
+  fill: var(--so-mint);
+  stroke: none;
+  transform-origin: 14px 14px;
+  transform: scale(0);
+  transition: transform 0.45s var(--so-spring) 0.1s;
+}
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-ring-tick {
+  fill: none;
+  stroke: var(--so-panel);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 15;
+  stroke-dashoffset: 15;
+  transition: stroke-dashoffset 0.35s cubic-bezier(0.65, 0, 0.35, 1) 0.3s;
+}
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check.is-complete .jg-ring-fill { transform: scale(1); }
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check.is-complete .jg-ring-tick { stroke-dashoffset: 0; }
+html[data-device="computer"] .admin-store-scan-page .jg-check-text { gap: 2px; }
+html[data-device="computer"] .admin-store-scan-page .jg-check-text strong {
+  position: relative;
+  justify-self: start;
+  max-width: 100%;
+  color: var(--so-ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  transition: color 0.5s 0.25s;
+}
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check.is-complete .jg-check-text strong {
+  color: var(--so-ink3);
+  text-decoration: none;
+}
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check-strike {
+  position: absolute;
+  top: 54%;
+  left: 0;
+  width: 0;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--so-ink2);
+  transition: width 0.6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s;
+}
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check.is-complete .jg-check-strike { width: 100%; }
+html[data-device="computer"] .admin-store-scan-page .jg-check-text small {
+  color: var(--so-ink3);
+  font-family: var(--so-mono);
+  font-size: 11.5px;
+  letter-spacing: 0;
+}
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) :is(.jg-check-alert, .jg-check-note) {
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check-alert { color: var(--so-red); }
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check-alert b { font-weight: 700; }
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check-note { color: var(--so-ink3); }
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check.is-partial,
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check.is-sold-out { border-color: transparent; }
+html[data-device="computer"] .admin-store-scan-page .jg-check-count { gap: 10px; }
+html[data-device="computer"] .admin-store-scan-page .jg-check-pips { gap: 4px; }
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check-pips i {
+  background: var(--so-line2);
+  transform: scale(0.8);
+  transition: background-color 0.3s, transform 0.4s var(--so-spring);
+}
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check-pips i.is-on {
+  background: var(--so-mint);
+  transform: none;
+}
+html[data-device="computer"] .admin-store-scan-page .jg-check-count b {
+  min-width: 52px;
+  color: var(--so-ink);
+  font-family: var(--so-mono);
+  font-size: 19px;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.4s;
+}
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check-count b span {
+  color: var(--so-ink3);
+  font-size: 13px;
+  font-weight: 500;
+}
+:is(html[data-device="computer"] .admin-store-scan-page, html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check.is-complete .jg-check-count b { color: var(--so-mint); }
+html[data-device="computer"] .admin-store-scan-page .jg-checklist-empty {
+  padding: 40px 0;
+  border: 1px dashed var(--so-line2);
+  border-radius: 18px;
+  color: var(--so-ink3);
+}
+
+/* ---------- Store Ops 2.0: phone scan page and the remote scanner ----------
+   Same ring, tick and strike; rows are 64 px cards. */
+:is(html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-checklist {
+  gap: 6px;
+}
+:is(html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check {
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  gap: 10px;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--so-card);
+  color: var(--so-ink);
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: box-shadow 0.4s;
+  animation: so-rise 0.55s var(--so-ease) calc(80ms + var(--jg-index, 0) * 50ms) backwards;
+}
+:is(html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check.is-flash {
+  animation: so-rise 0.55s var(--so-ease) calc(80ms + var(--jg-index, 0) * 50ms) backwards, jg-row-flash 0.8s ease-out both;
+}
+:is(html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check.is-sold-out {
+  box-shadow: inset 0 0 0 1px var(--so-red);
+}
+:is(html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check-box {
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 0;
+  background: none;
+}
+:is(html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check-ring {
+  width: 26px;
+  height: 26px;
+}
+:is(html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check-text { gap: 2px; }
+:is(html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check-text strong {
+  position: relative;
+  justify-self: start;
+  max-width: 100%;
+  color: var(--so-ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  transition: color 0.5s 0.25s;
+}
+:is(html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check-text small {
+  overflow: hidden;
+  color: var(--so-ink3);
+  font-family: var(--so-mono);
+  font-size: 11px;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check-count { gap: 10px; }
+:is(html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check-pips { gap: 4px; }
+:is(html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check-count b {
+  min-width: 28px;
+  color: var(--so-ink);
+  font-family: var(--so-mono);
+  font-size: 18px;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.4s;
+}
+:is(html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-check-count b span { font-size: 12.5px; }
+:is(html[data-device="phone"] .admin-store-scan-page, [data-mobile-scanner]) .jg-checklist-empty {
+  padding: 24px 16px;
+  color: var(--so-ink3);
+  font-size: 13px;
+}

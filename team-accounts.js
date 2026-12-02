@@ -92,7 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return `
         <button type="button" class="admin-team-row${p.active ? '' : ' is-off'}" data-team-person-id-value="${escapeHtml(p.id)}">
           <span class="admin-store-profile-avatar" aria-hidden="true">${escapeHtml(initial(p.display_name))}</span>
-          <span class="admin-team-row-copy">
+          <span class="admin-team-row-copy" data-no-i18n>
             <strong>${escapeHtml(p.display_name)}</strong>
             <span>${escapeHtml(p.id)}</span>
           </span>

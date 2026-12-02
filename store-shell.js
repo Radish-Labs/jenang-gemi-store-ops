@@ -418,6 +418,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const settingsTabTitles = {
     scanner: 'Scanner setup',
+    language: 'Language',
     printer: 'Label printer'
   };
 

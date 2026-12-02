@@ -33,7 +33,6 @@ document.addEventListener('DOMContentLoaded', () => {
     <section class="admin-modal-card admin-phone-app-card" role="dialog" aria-modal="true" aria-labelledby="phone-app-title">
       <div class="admin-modal-head">
         <div>
-          <span class="admin-panel-kicker">Phone</span>
           <h3 id="phone-app-title">Get the phone app</h3>
         </div>
         <button type="button" class="admin-ghost-btn" data-close-phone-app>Close</button>
@@ -49,8 +48,8 @@ document.addEventListener('DOMContentLoaded', () => {
           </ol>
           <p class="admin-phone-app-note">Had the old Scanner app? Delete its icon first, then install again.</p>
           <div class="admin-mobile-scanner-link">
-            <code data-phone-app-link></code>
-            <button type="button" class="admin-ghost-btn" data-phone-app-copy>Copy link</button>
+            <code data-phone-app-link data-no-i18n></code>
+            <button type="button" class="admin-primary-btn" data-phone-app-copy>Copy link</button>
           </div>
           <button type="button" class="admin-primary-btn" data-phone-app-install hidden>Install on this phone</button>
         </div>

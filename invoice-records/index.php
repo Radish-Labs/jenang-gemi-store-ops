@@ -26,6 +26,7 @@ $invoiceRecordsJsVersion = (string) @filemtime(dirname(__DIR__) . '/invoice-reco
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
     <link rel="stylesheet" href="../admin.css?v=<?php echo urlencode($adminCssVersion ?: '1'); ?>">
+    <?php require dirname(__DIR__) . '/store-redesign-head.php'; ?>
 </head>
 <body class="admin-body is-dashboard is-store-home">
     <?php
@@ -69,10 +70,6 @@ $invoiceRecordsJsVersion = (string) @filemtime(dirname(__DIR__) . '/invoice-reco
 
                 <section class="admin-panel admin-panel-wide admin-invoice-records-panel">
                     <div class="admin-panel-head">
-                        <div>
-                            <span class="admin-panel-kicker">Invoices</span>
-                            <h3>All invoice records</h3>
-                        </div>
                         <span class="admin-panel-meta" data-invoice-records-status>Loading invoices.</span>
                     </div>
                     <p class="admin-form-error" data-invoice-records-error hidden></p>
@@ -98,7 +95,7 @@ $invoiceRecordsJsVersion = (string) @filemtime(dirname(__DIR__) . '/invoice-reco
                 </section>
             </main>
 
-            <section class="admin-walkins-print-stage" data-invoice-records-print-stage aria-hidden="true"></section>
+            <section class="admin-walkins-print-stage" data-invoice-records-print-stage aria-hidden="true" data-no-i18n></section>
 
     <?php jg_store_ops_shell_close(); ?>
     <script src="../store-shell.js?v=<?php echo urlencode($storeShellJsVersion ?: '1'); ?>" defer></script>

@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const buildFilterOptions = (values, placeholder) => {
     const normalized = [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
-    return [`<option value="">${escapeHtml(placeholder)}</option>`, ...normalized.map((value) => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`)].join('');
+    return [`<option value="">${escapeHtml(placeholder)}</option>`, ...normalized.map((value) => `<option value="${escapeHtml(value)}" data-no-i18n>${escapeHtml(value)}</option>`)].join('');
   };
 
   const renderCounts = () => {
@@ -157,18 +157,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     tableBody.innerHTML = rows.map((row) => `
       <tr>
-        <td><strong>${escapeHtml(row.sku || '')}</strong></td>
-        <td>${escapeHtml(row.tag || '')}</td>
-        <td>${escapeHtml(row.brand_name || '')}</td>
-        <td>${escapeHtml(row.product_name || '')}</td>
-        <td>${escapeHtml(row.flavor_name || '')}</td>
-        <td>${escapeHtml(row.unit_name || '')}</td>
-        <td>${escapeHtml(row.volume || '')}</td>
-        <td>${escapeHtml(row.astra || '')}</td>
-        <td>${escapeHtml(row.current_stock ?? 0)}</td>
-        <td>${escapeHtml(row.stock_trigger ?? 0)}</td>
-        <td>${escapeHtml(row.cogs ?? 0)}</td>
-        <td>${escapeHtml(row.sale_price ?? 0)}</td>
+        <td data-no-i18n><strong>${escapeHtml(row.sku || '')}</strong></td>
+        <td data-no-i18n>${escapeHtml(row.tag || '')}</td>
+        <td data-no-i18n>${escapeHtml(row.brand_name || '')}</td>
+        <td data-no-i18n>${escapeHtml(row.product_name || '')}</td>
+        <td data-no-i18n>${escapeHtml(row.flavor_name || '')}</td>
+        <td data-no-i18n>${escapeHtml(row.unit_name || '')}</td>
+        <td data-no-i18n>${escapeHtml(row.volume || '')}</td>
+        <td data-no-i18n>${escapeHtml(row.astra || '')}</td>
+        <td data-no-i18n>${escapeHtml(row.current_stock ?? 0)}</td>
+        <td data-no-i18n>${escapeHtml(row.stock_trigger ?? 0)}</td>
+        <td data-no-i18n>${escapeHtml(row.cogs ?? 0)}</td>
+        <td data-no-i18n>${escapeHtml(row.sale_price ?? 0)}</td>
       </tr>
     `).join('');
   };

@@ -43,7 +43,8 @@ document.addEventListener('DOMContentLoaded', () => {
     newInvoice: document.querySelector('[data-walkins-new-invoice]'),
     completeModal: document.querySelector('[data-walkins-complete-modal]'),
     completeInvoice: document.querySelector('[data-walkins-complete-invoice]'),
-    recentList: document.querySelector('[data-walkins-recent-list]')
+    recentList: document.querySelector('[data-walkins-recent-list]'),
+    confirmModal: document.querySelector('[data-walkins-confirm-modal]')
   };
 
   const state = {
@@ -150,7 +151,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const setCatalogStatus = (message, tone = '') => {
     if (!refs.catalogStatus) return;
     refs.catalogStatus.textContent = message;
-    refs.catalogStatus.classList.toggle('admin-status-badge-warn', tone === 'warn');
+    refs.catalogStatus.classList.toggle('admin-status-badge-warn', tone === 'warn' || tone === 'loading');
+    refs.catalogStatus.classList.toggle('is-loading', tone === 'loading');
   };
 
   const setScannerStatus = (ready, label = '', detail = '') => {
@@ -276,8 +278,12 @@ document.addEventListener('DOMContentLoaded', () => {
     return { subtotal, discount, catalogDiscount, manualDiscount, tax, shippingCost, total: subtotal - discount + tax + shippingCost, itemCount };
   };
 
+  // Invoice numbers and typed names are data: keep the language layer off them, not off the fallback labels.
+  const markValue = (node, isValue) => node?.toggleAttribute('data-no-i18n', Boolean(isValue));
+
   const renderInvoiceNumber = () => {
     if (refs.invoiceNumber) refs.invoiceNumber.textContent = state.invoiceNumber || 'New invoice';
+    markValue(refs.invoiceNumber, state.invoiceNumber);
   };
 
   const renderCustomerSummary = () => {
@@ -285,6 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const phone = String(refs.customerPhone?.value || '').trim();
     const contact = String(refs.customerEmail?.value || '').trim();
     if (refs.summaryCustomer) refs.summaryCustomer.textContent = name || defaultCustomerName;
+    markValue(refs.summaryCustomer, name);
     if (refs.summaryContact) refs.summaryContact.textContent = `${phone || 'No phone'} / ${contact || contactFallback}`;
   };
 
@@ -320,7 +327,7 @@ document.addEventListener('DOMContentLoaded', () => {
       refs.cartList.innerHTML = `
         <div class="admin-walkins-empty">
           <span aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M7 12h10M8 9h1M11 9h2M15 9h1M8 15h2M12 15h1M15 15h1"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg>
           </span>
           <strong>No products added</strong>
           <small>Scan a product or quick-add a skip-scan product.</small>
@@ -338,11 +345,11 @@ document.addEventListener('DOMContentLoaded', () => {
         <article class="admin-walkins-cart-row" data-cart-sku="${escapeHtml(item.sku)}">
           <span class="admin-walkins-row-icon ${item.scanned ? 'is-scanned' : ''}" aria-hidden="true">
             ${item.scanned
-              ? '<svg viewBox="0 0 24 24"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M7 12h10M8 9h1M11 9h2M15 9h1M8 15h2M12 15h1M15 15h1"/></svg>'
+              ? '<svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg>'
               : '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'}
           </span>
           <span class="admin-walkins-row-main">
-            <strong>${escapeHtml(item.name || item.sku)}</strong>
+            <strong data-no-i18n>${escapeHtml(item.name || item.sku)}</strong>
             <small>
               <code>${escapeHtml(item.sku)}</code>
               <i>${item.scanned ? 'Scanned' : 'Skip-scan'}</i>
@@ -368,12 +375,12 @@ document.addEventListener('DOMContentLoaded', () => {
             <small data-cart-line-total>${formatRupiah(lineTotal(item))}</small>
           </span>
           <span class="admin-walkins-qty">
-            <button type="button" data-cart-decrease="${escapeHtml(item.sku)}" aria-label="Decrease ${escapeHtml(item.sku)}">-</button>
+            <button type="button" data-cart-decrease="${escapeHtml(item.sku)}" aria-label="Decrease ${escapeHtml(item.sku)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
             <strong>${qty}</strong>
-            <button type="button" data-cart-increase="${escapeHtml(item.sku)}" aria-label="Increase ${escapeHtml(item.sku)}">+</button>
+            <button type="button" data-cart-increase="${escapeHtml(item.sku)}" aria-label="Increase ${escapeHtml(item.sku)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
           </span>
           <button type="button" class="admin-walkins-remove" data-cart-remove="${escapeHtml(item.sku)}" aria-label="Remove ${escapeHtml(item.sku)}">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
           </button>
         </article>
       `;
@@ -405,8 +412,8 @@ document.addEventListener('DOMContentLoaded', () => {
     refs.skipList.innerHTML = rows.map((product) => `
       <button type="button" class="admin-walkins-skip-item" data-skip-sku="${escapeHtml(product.sku)}">
         <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
-        <strong>${escapeHtml(product.name || product.sku)}</strong>
-        <small>${escapeHtml(product.sku || '')}${product.tag ? ` / ${escapeHtml(product.tag)}` : ''}</small>
+        <strong data-no-i18n>${escapeHtml(product.name || product.sku)}</strong>
+        <small data-no-i18n>${escapeHtml(product.sku || '')}${product.tag ? ` / ${escapeHtml(product.tag)}` : ''}</small>
         <b>${formatRupiah(product.sale_price)}</b>
       </button>
     `).join('');
@@ -422,7 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
     refs.recentList.innerHTML = state.recent.map((invoice) => `
       <article class="admin-walkins-recent-row">
         <span>
-          <strong>${escapeHtml(invoice.invoice_number || '')}</strong>
+          <strong data-no-i18n>${escapeHtml(invoice.invoice_number || '')}</strong>
           <small>${escapeHtml(invoice.customer_name || defaultCustomerName)} / ${escapeHtml(invoice.invoice_label || invoice.sale_type || invoice.payment_method || '')}</small>
         </span>
         <b>${formatRupiah(invoice.total)}</b>
@@ -754,7 +761,10 @@ document.addEventListener('DOMContentLoaded', () => {
     state.busy = true;
     renderTotals();
     setError('');
-    if (refs.complete) refs.complete.textContent = 'Completing...';
+    if (refs.complete) {
+      refs.complete.textContent = 'Completing...';
+      refs.complete.classList.add('is-busy');
+    }
 
     try {
       const payload = await requestJson({
@@ -791,7 +801,10 @@ document.addEventListener('DOMContentLoaded', () => {
       setError(error instanceof Error ? error.message : 'Unable to complete sale.');
     } finally {
       state.busy = false;
-      if (refs.complete) refs.complete.textContent = 'Complete sale';
+      if (refs.complete) {
+        refs.complete.textContent = 'Complete sale';
+        refs.complete.classList.remove('is-busy');
+      }
       renderAll();
     }
   };
@@ -811,7 +824,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const loadInitialState = async () => {
-    setCatalogStatus('Loading SKUs', 'warn');
+    setCatalogStatus('Loading SKUs', 'loading');
     const payload = await requestJson();
     state.invoiceNumber = payload.invoice_number || state.invoiceNumber;
     state.recent = Array.isArray(payload.recent) ? payload.recent : [];
@@ -932,8 +945,40 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   refs.complete?.addEventListener('click', completeSale);
   refs.print?.addEventListener('click', printInvoice);
+  // Asks the same question window.confirm used to, as an in-page dialog. Falls back to it when the dialog is missing.
+  const confirmNewInvoice = () => new Promise((resolve) => {
+    const modal = refs.confirmModal;
+    if (!modal) {
+      resolve(window.confirm('Clear this invoice and start a new one?'));
+      return;
+    }
+    const returnFocus = document.activeElement;
+    const close = (answer) => {
+      modal.hidden = true;
+      modal.removeEventListener('click', onClick);
+      document.removeEventListener('keydown', onKey, true);
+      if (returnFocus instanceof HTMLElement) returnFocus.focus();
+      resolve(answer);
+    };
+    const onClick = (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest('[data-walkins-confirm-ok]')) close(true);
+      else if (target?.closest('[data-walkins-confirm-cancel]')) close(false);
+    };
+    const onKey = (event) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      close(false);
+    };
+    modal.hidden = false;
+    modal.addEventListener('click', onClick);
+    document.addEventListener('keydown', onKey, true);
+    modal.querySelector('[data-walkins-confirm-ok]')?.focus();
+  });
+
   refs.newInvoice?.addEventListener('click', async () => {
-    if (state.cart.length && !window.confirm('Clear this invoice and start a new one?')) return;
+    if (state.cart.length && !(await confirmNewInvoice())) return;
     try {
       const payload = await requestJson();
       state.invoiceNumber = payload.invoice_number || state.invoiceNumber;
@@ -949,6 +994,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const target = event.target instanceof Element ? event.target : null;
     if (target?.closest('input, textarea, select, [contenteditable="true"], [data-store-settings-modal]')) return;
+    if (refs.confirmModal && !refs.confirmModal.hidden) return;
 
     if (event.key === 'Enter' || event.key === 'Tab') {
       event.preventDefault();
@@ -998,4 +1044,24 @@ document.addEventListener('DOMContentLoaded', () => {
       setCatalogStatus('SKU load failed', 'warn');
       setError(error instanceof Error ? error.message : 'Unable to load Walk Ins.');
     });
+  // The scanner button. On a phone the camera is the scanner: it opens a camera
+  // sheet whose reads go through handleScan like any scanner read. On a
+  // computer it opens Settings > Scanner (the page connects the USB scanner itself).
+  const scannerAction = root.querySelector('[data-walkins-scanner-action]');
+  const usePhoneCamera = () => Boolean(window.StoreOpsPhoneCamera && window.StoreOpsPhoneCamera.isPhone() && window.JGCameraScanner);
+  if (scannerAction) {
+    if (usePhoneCamera()) {
+      const scannerTitle = scannerAction.querySelector('[data-walkins-scanner-title]');
+      const scannerDetail = scannerAction.querySelector('[data-walkins-scanner-detail]');
+      if (scannerTitle) scannerTitle.textContent = 'Scan with camera';
+      if (scannerDetail) scannerDetail.textContent = 'Uses this phone’s camera';
+    }
+    scannerAction.addEventListener('click', () => {
+      if (usePhoneCamera()) {
+        window.StoreOpsPhoneCamera.open({ onCode: (code) => handleScan(code, 'camera') });
+        return;
+      }
+      window.JGStoreOpsScanner?.openSettings?.();
+    });
+  }
 });

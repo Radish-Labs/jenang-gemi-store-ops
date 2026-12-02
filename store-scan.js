@@ -24,6 +24,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   const mobileScannerStatus = document.querySelector('[data-mobile-scanner-status]');
   const mobileScannerRow = document.querySelector('[data-mobile-scanner-row]');
   const mobileScannerUseUsb = document.querySelector('[data-mobile-scanner-use-usb]');
+  const scanBar = document.querySelector('[data-scan-bar]');
+  const orderMetaNode = document.querySelector('[data-scan-order-meta]');
+  const scanComplete = document.querySelector('[data-scan-complete]');
+  const scanCompleteLink = document.querySelector('[data-scan-complete-link]');
   const scannerModeKey = 'jg-store-scanner-mode';
   // On a phone, scan with its own camera (the label then prints on the computer).
   const isPhoneDevice = Boolean(window.JGStoreDevice?.isPhone());
@@ -519,6 +523,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!scanError) return;
     scanError.textContent = message;
     scanError.hidden = message === '';
+    // Two identical shake animations, alternated, so each new error shakes again.
+    if (message) scanError.classList.toggle('is-again');
   };
 
   let scanStatusState = { title: '', detail: '', tone: 'info', seq: 0 };
@@ -527,6 +533,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     scanStatusState = { title, detail, tone, seq: scanStatusState.seq + 1 };
     pushMobileSummary();
     if (!scanStatus) return;
+    scanStatus.classList.toggle('is-ok', tone === 'ok');
+    scanStatus.classList.toggle('is-error', tone === 'error');
     scanStatus.innerHTML = `
       <strong>${escapeHtml(title)}</strong>
       <span>${escapeHtml(detail)}</span>
@@ -543,10 +551,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     setScanStatus('Scan complete', 'Opening label choices while sync continues in the background.', 'ok');
     pollMobileScanner();
+    const account = String(order.sourceAccountKey || order.account_key || '');
+    const platform = String(order.platform || '').toLowerCase();
+    const labelPageUrl = `../print-label/?order=${encodeURIComponent(order.id)}${account ? `&account=${encodeURIComponent(account)}` : ''}${platform ? `&platform=${encodeURIComponent(platform)}` : ''}${params.get('handoff') ? `&handoff=${encodeURIComponent(params.get('handoff'))}` : ''}`;
+    if (scanCompleteLink) scanCompleteLink.href = labelPageUrl;
+    if (scanComplete) scanComplete.hidden = false;
     window.setTimeout(() => {
-      const account = String(order.sourceAccountKey || order.account_key || '');
-      const platform = String(order.platform || '').toLowerCase();
-      window.location.href = `../print-label/?order=${encodeURIComponent(order.id)}${account ? `&account=${encodeURIComponent(account)}` : ''}${platform ? `&platform=${encodeURIComponent(platform)}` : ''}${params.get('handoff') ? `&handoff=${encodeURIComponent(params.get('handoff'))}` : ''}`;
+      window.location.href = labelPageUrl;
     }, 420);
   };
 
@@ -555,17 +566,59 @@ document.addEventListener('DOMContentLoaded', async () => {
     return [...new Set(scanItems().map((item) => scanSkuFor(item)).filter(Boolean))].join(', ');
   };
 
+  const sourceLabels = {
+    'jenang-gemi-shopee': 'JG Shopee',
+    'zero-shopee': 'ZERO Shopee',
+    'zfit-shopee': 'ZFIT Shopee',
+    'jenang-gemi-tiktok': 'JG TikTok',
+    'zero-tiktok': 'ZERO TikTok',
+    'zfit-tiktok': 'ZFIT TikTok'
+  };
+  // The order's shop and size under its ID, e.g. "JG Shopee · 2 products · 3 units".
+  const renderOrderMeta = () => {
+    if (!orderMetaNode) return;
+    if (!order) {
+      orderMetaNode.innerHTML = '';
+      return;
+    }
+    const platform = normalizeSourceKey(order.platform || '');
+    const account = String(order.account || '').trim();
+    const source = platform === 'whatsapp' ? 'Whatsapp'
+      : (platform === 'partner' ? String(order.partnerName || order.partner_name || account || 'Partner')
+        : (sourceLabels[sourceKeyFromOrder(order)] || account || String(order.platform || '')));
+    const items = Array.isArray(order.items) ? order.items : [];
+    const units = items.reduce((sum, item) => sum + Math.max(0, Number(item.quantity || 0)), 0);
+    orderMetaNode.innerHTML = [
+      source ? `<span data-no-i18n>${escapeHtml(source)}</span>` : '',
+      `<span>${items.length} ${items.length === 1 ? 'product' : 'products'}</span>`,
+      `<span>${units} ${units === 1 ? 'unit' : 'units'}</span>`
+    ].join('');
+  };
+
+  // Big count over a small total; the node's text stays "scanned/required".
+  const renderProgress = (scanned, required) => {
+    if (scanProgress) {
+      scanProgress.textContent = `${scanned}/${required}`;
+      scanProgress.innerHTML = `<b>${scanned}</b><small>/${required}</small>`;
+    }
+    if (scanBar && scanBar.style) {
+      scanBar.style.width = `${required > 0 ? Math.min(100, (scanned / required) * 100) : 0}%`;
+      scanBar.classList.toggle('is-complete', required > 0 && scanned >= required);
+    }
+  };
+
   const render = () => {
     renderStockWarning();
+    renderOrderMeta();
     if (!order) {
       if (scanList) scanList.innerHTML = '<div class="admin-board-empty">Return to the order board and start an order first.</div>';
-      if (scanProgress) scanProgress.textContent = '0/0';
+      renderProgress(0, 0);
       return;
     }
 
     const scanned = totalScanned();
     const required = totalRequired();
-    if (scanProgress) scanProgress.textContent = `${scanned}/${required}`;
+    renderProgress(scanned, required);
     if (scanList) {
       const rows = scanItems().map((item) => {
         const scanSku = scanSkuFor(item);
@@ -584,9 +637,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         };
       });
       const flashKey = Date.now() - lastAcceptedAt < 800 ? lastAcceptedSku : '';
-      scanList.innerHTML = window.JGScanChecklist
-        ? window.JGScanChecklist.render(rows, { flashKey })
-        : rows.map((row) => `<p>${escapeHtml(row.name)} · ${escapeHtml(row.code)} ${row.scanned}/${row.required}</p>`).join('');
+      if (window.JGScanChecklist?.mount) {
+        // Updates the rows in place so each scan animates its ring, tick and strike.
+        window.JGScanChecklist.mount(scanList, rows, { flashKey, flashId: lastAcceptedAt });
+      } else {
+        scanList.innerHTML = window.JGScanChecklist
+          ? window.JGScanChecklist.render(rows, { flashKey })
+          : rows.map((row) => `<p>${escapeHtml(row.name)} · ${escapeHtml(row.code)} ${row.scanned}/${row.required}</p>`).join('');
+      }
     }
 
     if (required > 0 && scanned >= required) {
@@ -834,7 +892,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     dismissedSoldOutSignature = soldOutSignature;
     setError('');
     render();
-    setScanStatus('Stock warning dismissed', 'Scanning is enabled. Confirm the PO amount received before printing.');
+    setScanStatus('Stock warning dismissed', 'Scanning is enabled. Confirm the PO amount received before printing.', 'ok');
     if (totalRequired() > 0 && totalScanned() >= totalRequired()) {
       window.setTimeout(maybeOpenPrintLabelPage, 120);
     }
