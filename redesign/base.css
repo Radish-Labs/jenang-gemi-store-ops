@@ -229,3 +229,135 @@ button {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* One-time note about Settings > Language (redesign/lang-hint.js).
+   Computers: bottom right, clear of the Printed toast (bottom centre).
+   Phones: slides down from the top, clear of the dock and the toast. */
+.so-lang-hint {
+  position: fixed;
+  right: 24px;
+  bottom: 20px;
+  z-index: 9100;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(420px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 10px 10px 10px 12px;
+  border: 1px solid var(--so-line2);
+  border-radius: 22px;
+  background: var(--so-card);
+  box-shadow: var(--so-sh2);
+  color: var(--so-ink);
+  font-family: var(--so-font);
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition: transform 0.7s var(--so-ease), opacity 0.4s var(--so-ease);
+}
+
+.so-lang-hint.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.so-lang-hint-switch {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.so-lang-hint-switch:hover .so-lang-hint-icon {
+  background: var(--so-raise);
+}
+
+.so-lang-hint-icon {
+  transition: background-color 0.25s;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--so-card2);
+  color: var(--so-ink);
+}
+
+.so-lang-hint-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.so-lang-hint-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+}
+
+.so-lang-hint-copy strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.so-lang-hint-copy span {
+  text-wrap: balance;
+  color: var(--so-ink2);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.so-lang-hint-close {
+  flex: none;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--so-line2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--so-ink);
+  font: 500 13px/1 var(--so-font);
+  cursor: pointer;
+  transition: background-color 0.25s, transform 0.35s var(--so-ease);
+}
+
+.so-lang-hint-close:hover {
+  background: var(--so-card2);
+}
+
+.so-lang-hint-close:active {
+  transform: scale(0.97);
+}
+
+html[data-device="phone"] .so-lang-hint {
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  right: 10px;
+  bottom: auto;
+  left: 10px;
+  width: auto;
+  transform: translate3d(0, -24px, 0);
+}
+
+html[data-device="phone"] .so-lang-hint.is-visible {
+  transform: none;
+}
+
+html[data-device="phone"] .so-lang-hint-close {
+  height: 44px;
+}

@@ -21,3 +21,4 @@ if (!function_exists('jg_store_ops_redesign_asset')) {
 <script src="<?php echo jg_store_ops_redesign_asset('i18n-id.js'); ?>"></script>
 <script src="<?php echo jg_store_ops_redesign_asset('i18n.js'); ?>"></script>
 <script src="<?php echo jg_store_ops_redesign_asset('phone-camera.js'); ?>" defer></script>
+<script src="<?php echo jg_store_ops_redesign_asset('lang-hint.js'); ?>" defer></script>

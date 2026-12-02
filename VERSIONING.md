@@ -1,6 +1,6 @@
 # Jenang Gemi Store Ops Versioning
 
-Current store version: `2.00.00`
+Current store version: `2.00.01`
 
 The build number shown in the app lives in `store-ops-version.php` (`JG_STORE_OPS_BUILD`). Update it there and here.
 
