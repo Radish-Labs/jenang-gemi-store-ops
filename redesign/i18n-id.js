@@ -1619,6 +1619,7 @@
 
     // Inventory (purchase orders)
     [/^(.+) · ([\d.]+) product lines?$/, (_all, date, count) => `${date} · ${count} baris produk`],
+    [/^Supplier · (.+)$/, (_all, name) => `Pemasok · ${name}`],
     [/^of ([\d.]+) units stocked$/, 'dari $1 unit masuk stok'],
     [/^([\d.]+) units still expected$/, '$1 unit masih ditunggu'],
     [/^([\d.]+) remaining$/, 'Sisa $1'],

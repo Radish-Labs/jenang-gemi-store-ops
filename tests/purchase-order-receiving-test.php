@@ -109,4 +109,10 @@ try {
 }
 po_receiving_expect(true, $draftReceiptRejected, 'Store Ops must reject receiving against an unconfirmed draft.');
 
+// Supplier: blank until the Executive Dashboard adds the column, then read from each PO.
+po_receiving_expect('', jg_store_ops_purchase_orders_fetch($pdo)[0]['supplier_name'] ?? null, 'Without the supplier column a PO reads with no supplier.');
+$pdo->exec('ALTER TABLE purchase_orders ADD COLUMN supplier_name TEXT NOT NULL DEFAULT ""');
+$pdo->exec("UPDATE purchase_orders SET supplier_name = 'Royal Production'");
+po_receiving_expect('Royal Production', jg_store_ops_purchase_orders_fetch($pdo)[0]['supplier_name'] ?? null, 'Each PO carries its supplier name.');
+
 echo "purchase-order-receiving-test: ok\n";

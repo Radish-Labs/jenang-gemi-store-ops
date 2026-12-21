@@ -128,12 +128,36 @@ function jg_store_ops_purchase_orders_ensure_schema(PDO $pdo): void
     );
 }
 
+/**
+ * The Executive Dashboard owns suppliers and adds purchase_orders.supplier_name. Store Ops only
+ * reads it, and only once the column exists, so receiving never depends on that migration.
+ */
+function jg_store_ops_purchase_orders_has_supplier(PDO $pdo): bool
+{
+    try {
+        if (jg_store_ops_purchase_orders_driver($pdo) === 'sqlite') {
+            foreach ($pdo->query('PRAGMA table_info("purchase_orders")')->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                if (strcasecmp((string) ($row['name'] ?? ''), 'supplier_name') === 0) return true;
+            }
+            return false;
+        }
+        $stmt = $pdo->query(
+            'SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = "purchase_orders" AND COLUMN_NAME = "supplier_name"'
+        );
+        return (int) $stmt->fetchColumn() > 0;
+    } catch (Throwable) {
+        return false;
+    }
+}
+
 function jg_store_ops_purchase_orders_fetch(PDO $pdo, int $limit = 100): array
 {
     jg_store_ops_purchase_orders_ensure_schema($pdo);
     $limit = max(1, min(200, $limit));
+    $supplierColumn = jg_store_ops_purchase_orders_has_supplier($pdo) ? 'supplier_name' : '"" AS supplier_name';
     $orders = $pdo->query(
-        'SELECT id, po_number, status, note, line_count, ordered_qty, received_qty,
+        'SELECT id, po_number, status, ' . $supplierColumn . ', note, line_count, ordered_qty, received_qty,
                 estimated_total, placed_by, placed_at, updated_at, completed_at
 	         FROM purchase_orders
 	         WHERE status IN ("pending", "partially_received", "received")
@@ -172,6 +196,7 @@ function jg_store_ops_purchase_orders_fetch(PDO $pdo, int $limit = 100): array
             'id' => (int) ($order['id'] ?? 0),
             'po_number' => (string) ($order['po_number'] ?? ''),
             'status' => (string) ($order['status'] ?? 'pending'),
+            'supplier_name' => (string) ($order['supplier_name'] ?? ''),
             'note' => (string) ($order['note'] ?? ''),
             'line_count' => (int) ($order['line_count'] ?? count($lineRows)),
             'ordered_qty' => $ordered,

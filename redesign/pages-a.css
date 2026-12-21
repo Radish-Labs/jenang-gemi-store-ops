@@ -1699,6 +1699,11 @@ html[data-device="computer"] [data-transactions] .admin-po-receive-card[open] su
   white-space: nowrap;
 }
 
+/* The supplier the Executive Dashboard ordered this PO from, under the date. */
+:root [data-transactions] .admin-po-summary-id small.admin-po-summary-supplier {
+  color: var(--so-ink2);
+}
+
 :root [data-transactions] .admin-po-summary-progress {
   display: flex;
   flex-direction: column;
