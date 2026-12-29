@@ -52,7 +52,7 @@ final class JgStaffPass
     {
         if (self::$config['switch'] === 'off' || self::alone()) return 'old';
         $memory = self::memory();
-        if (($memory['asked'] ?? 0) + 60 < self::now()) {
+        if (($memory['asked'] ?? 0) + 60 < self::now() || $memory['asked'] > self::now()) {
             $answer = self::ask(['op' => 'status']);
             $memory = self::memory();
             // An Executive from before the accounts answers 404. That is an answer too.
@@ -247,13 +247,30 @@ final class JgStaffPass
         return $answer['body']['confirmed'];
     }
 
-    /** Whether a request comes from Executive itself, or from somebody who is signed in to this dashboard. */
-    public static function machine(string $token): bool
+    /**
+     * For an address that another server calls: how far the pass that came with the request reaches in one area.
+     * 'manage' for Executive itself, the Master and Admins, the person's level for everybody else, '' for nobody.
+     */
+    public static function caller(string $pass, string $area): string
     {
-        $claims = self::read($token);
-        if ($claims === null && self::ask(['op' => 'status'])['status'] === 200) $claims = self::read($token);
-        return $claims !== null && $claims['app'] === self::$config['app'] && $claims['exp'] > self::now()
-            && (($claims['kind'] ?? '') === 'machine' || !isset(self::memory()['ended'][$claims['sid'] ?? '']));
+        $claims = $pass === '' ? null : self::read($pass);
+        if ($claims === null && $pass !== '' && self::ask(['op' => 'status'])['status'] === 200) $claims = self::read($pass);
+        if ($claims === null || $claims['app'] !== self::$config['app'] || $claims['exp'] <= self::now()) return '';
+        if (($claims['kind'] ?? '') === 'machine') return 'manage';
+        if (($claims['kind'] ?? '') !== 'person' || isset(self::memory()['ended'][$claims['sid']])) return '';
+        $level = static fn (array $person): string => $person['master'] || $person['admin'] ? 'manage' : ($person['access'][$area] ?? '');
+        $seen = self::memory()['callers'][$claims['sid']] ?? null;
+        if (!is_array($seen) || $seen[0] + self::$config['fresh'] <= self::now() || $seen[0] > self::now()) {
+            $answer = self::ask(['op' => 'check', 'pass' => $pass]);
+            // The same rule as for a page: only a clear "no" ends it.
+            if ($answer['status'] === 200 && is_bool($answer['body']['active'] ?? null)) {
+                $seen = [self::now(), $answer['body']['active'] ? $level(self::readPerson((array) ($answer['body']['person'] ?? []))) : ''];
+                self::remember(['callers' => array_slice([$claims['sid'] => $seen] + (self::memory()['callers'] ?? []), 0, 100, true)]);
+            } else {
+                $seen ??= [0, $level(self::readPerson($claims['person']))];
+            }
+        }
+        return (string) $seen[1];
     }
 
     /* ---- Talking to Executive ---- */
@@ -281,7 +298,7 @@ final class JgStaffPass
             if (is_string($answer['body']['key'] ?? null) && $answer['body']['key'] !== '') $news['key'] = $answer['body']['key'];
             // Saves the disk: the time alone is written once in 20 seconds.
             $memory = self::memory();
-            if (array_diff_assoc(array_diff_key($news, ['asked' => 1]), array_diff_key($memory, ['asked' => 1, 'ended' => 1])) !== [] || ($memory['asked'] ?? 0) + 20 < self::now()) self::remember($news);
+            if (array_diff_assoc(array_diff_key($news, ['asked' => 1]), array_diff_key($memory, ['asked' => 1, 'ended' => 1, 'callers' => 1])) !== [] || ($memory['asked'] ?? 0) + 20 < self::now()) self::remember($news);
         } elseif ($answer['status'] === 0) {
             self::remember(['pause' => self::now() + self::PAUSE_SECONDS]);
         }
