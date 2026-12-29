@@ -9,6 +9,56 @@ const JG_ADMIN_REMEMBER_TTL_SECONDS = 30 * 24 * 60 * 60;
 const JG_ADMIN_REMEMBER_COOKIE = 'jg_admin_remember';
 
 require_once __DIR__ . '/store-ops-fulfillment-runtime.php';
+require_once __DIR__ . '/staff-pass.php';
+
+/*
+ * Who is here comes from the personal accounts, which live in Executive (staff-pass.php). Everything below that asks
+ * for a PIN is the login from before. It counts until the owner switches the accounts on, and again if they switch back.
+ */
+JgStaffPass::configure([
+    'app' => 'store',
+    'service' => substr(jg_admin_accounts_address(), 0, -strlen('/accounts/')),
+    'memory' => __DIR__ . '/data/staff-login.php',
+    'session' => 'jg_admin_start_session',
+    'switch' => jg_admin_accounts_setting('staff_accounts'),
+    'home' => '/dashboard/',
+    'door' => '/staff/',
+    'arrived' => 'jg_admin_staff_arrived',
+]);
+
+function jg_admin_accounts_setting(string $name): string
+{
+    return function_exists('jg_store_ops_load_local_config') ? trim((string) (jg_store_ops_load_local_config()[$name] ?? '')) : '';
+}
+
+/** Where people find their own account, and the owner everybody's. */
+function jg_admin_accounts_address(): string
+{
+    return rtrim(jg_admin_accounts_setting('accounts_url') ?: 'https://admin.jenanggemi.com', '/') . '/accounts/';
+}
+
+/** Whether this request belongs to the personal accounts, or still to the old login. */
+function jg_admin_personal_accounts(): bool
+{
+    return JgStaffPass::mode() === 'on' || JgStaffPass::person() !== null;
+}
+
+/** Somebody signed in with a personal account. The history takes names from this list, so a new person gets a line in it. */
+function jg_admin_staff_arrived(array $person): void
+{
+    jg_admin_clear_authenticated_session();
+    try {
+        $pdo = jg_store_ops_fulfillment_db();
+        $stmt = $pdo->prepare('SELECT 1 FROM store_ops_employees_v2 WHERE id = :id');
+        $stmt->execute([':id' => $person['employee']]);
+        if ($stmt->fetchColumn() !== false) return;
+        // Without a PIN: the old login does not open for somebody who never had one.
+        $pdo->prepare('INSERT INTO store_ops_employees_v2 (id, display_name, pin_hash, active) VALUES (:id, :name, "", 1)')
+            ->execute([':id' => $person['employee'], ':name' => $person['name']]);
+    } catch (Throwable $error) {
+        error_log('Store Ops could not add a person to its list: ' . $error->getMessage());
+    }
+}
 
 function jg_admin_fallback_code_hash(): string
 {
@@ -188,6 +238,20 @@ function jg_admin_forget_employee_logins(PDO $pdo, string $employeeId): void
 
 function jg_admin_is_authenticated(): bool
 {
+    $mode = JgStaffPass::mode();
+    $here = JgStaffPass::state();
+    if ($here['status'] === 'in') return true;
+    // There is a pass, and nobody can say right now whether it counts. That never ends in a login page.
+    if ($here['status'] === 'unknown' && $mode !== 'old') JgStaffPass::wait();
+    if ($mode === 'on') {
+        $path = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+        // A page goes to the sign-in. An API gets its plain "no", and the page that asked shows it.
+        if (PHP_SAPI !== 'cli' && !headers_sent() && in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true) && !str_contains($path, '/api/')) {
+            JgStaffPass::begin((string) ($_SERVER['REQUEST_URI'] ?? '/dashboard/'));
+        }
+        return false;
+    }
+
     jg_admin_start_session();
     if (empty($_SESSION['jg_admin_authenticated'])) {
         return jg_admin_restore_remembered_login();
@@ -247,13 +311,20 @@ function jg_admin_password_matches(string $password, string $storedHash): bool
     return hash_equals($stored, $candidate);
 }
 
+/** Removing orders and repairing the history is a permission on the accounts page. In the old login it is one fixed person. */
 function jg_admin_employee_can_remove_orders(string $employeeId): bool
 {
+    $person = JgStaffPass::person();
+    if ($person !== null || jg_admin_personal_accounts()) return $person !== null && $person['employee'] === $employeeId && JgStaffPass::may('store-remove', 'allow');
     return strtolower(trim($employeeId)) === 'branch-vincent';
 }
 
+/** Asked for once more before an order is removed. With personal accounts it is the own password. */
 function jg_admin_verify_employee_passcode(string $employeeId, string $passcode): bool
 {
+    if (jg_admin_personal_accounts()) {
+        return jg_admin_employee_can_remove_orders($employeeId) && JgStaffPass::confirm($passcode) === 'yes';
+    }
     $employeeId = trim($employeeId);
     if ($employeeId === '' || trim($passcode) === '') {
         return false;
@@ -297,6 +368,8 @@ function jg_admin_clear_authenticated_session(): void
 
 function jg_admin_current_employee_id(): string
 {
+    $person = JgStaffPass::person();
+    if ($person !== null) return $person['employee'];
     jg_admin_start_session();
     $employeeId = trim((string) ($_SESSION['jg_admin_employee_id'] ?? ''));
     return $employeeId !== '' ? $employeeId : 'shared-admin';
@@ -304,6 +377,8 @@ function jg_admin_current_employee_id(): string
 
 function jg_admin_current_employee_name(): string
 {
+    $person = JgStaffPass::person();
+    if ($person !== null) return $person['name'];
     jg_admin_start_session();
     $employeeName = trim((string) ($_SESSION['jg_admin_employee_name'] ?? ''));
     return $employeeName !== '' ? $employeeName : 'Admin';
@@ -332,6 +407,10 @@ function jg_admin_has_active_admin_employee(): bool
 
 function jg_admin_can_manage_employee_profiles(): bool
 {
+    // Executive manages the personal accounts. The list here would only change the old login.
+    if (jg_admin_personal_accounts()) {
+        return false;
+    }
     if (jg_admin_current_employee_is_admin()) {
         return true;
     }
@@ -371,6 +450,7 @@ function jg_admin_employee_profiles_for_login(): array
 
 function jg_admin_attempt_employee_login(string $employeeId, string $pin): bool
 {
+    if (JgStaffPass::mode() !== 'old') return false;
     jg_admin_start_session();
 
     $employeeId = trim($employeeId);
@@ -407,6 +487,7 @@ function jg_admin_attempt_employee_login(string $employeeId, string $pin): bool
 
 function jg_admin_attempt_login(string $code): bool
 {
+    if (JgStaffPass::mode() !== 'old') return false;
     jg_admin_start_session();
 
     if (jg_admin_employee_profiles_for_login() !== [] || jg_admin_employee_profiles_load_failed()) {
@@ -429,6 +510,7 @@ function jg_admin_attempt_login(string $code): bool
 
 function jg_admin_logout(): void
 {
+    JgStaffPass::end();
     jg_admin_start_session();
     $token = (string) ($_COOKIE[JG_ADMIN_REMEMBER_COOKIE] ?? '');
     if ($token !== '') {

@@ -19,6 +19,16 @@ function jg_admin_login_return_path(mixed $value): string
     return './' . $path;
 }
 
+// With personal accounts the sign-in is in Executive, the same for every dashboard.
+$returnPath = jg_admin_login_return_path($_GET['return'] ?? 'dashboard/');
+if (JgStaffPass::mode() === 'on') {
+    $here = JgStaffPass::state()['status'];
+    if ($here === 'unknown') JgStaffPass::wait();
+    $here === 'in' ? JgStaffPass::go($returnPath) : JgStaffPass::begin(substr($returnPath, 1));
+}
+// Nobody can say which login counts right now, so no PIN is accepted until somebody can.
+if (JgStaffPass::mode() === 'unknown' && $_SERVER['REQUEST_METHOD'] === 'POST') JgStaffPass::wait('Signing in is not possible for a moment. This page tries again by itself.');
+
 $hasError = false;
 $returnPath = jg_admin_login_return_path($_POST['return_to'] ?? $_GET['return'] ?? 'dashboard/');
 $employeeProfiles = jg_admin_employee_profiles_for_login();

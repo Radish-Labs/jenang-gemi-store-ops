@@ -64,6 +64,10 @@ function jg_store_ops_employees_v2_response(PDO $pdo, array $extra = []): void
     exit;
 }
 
+if (jg_admin_personal_accounts()) {
+    jg_store_ops_employees_v2_fail('Accounts are managed in the Executive Dashboard now, under Settings, Accounts.', 403);
+}
+
 if (!jg_admin_can_manage_employee_profiles()) {
     jg_store_ops_employees_v2_fail('Only an admin employee can manage Store Ops profiles.', 403);
 }

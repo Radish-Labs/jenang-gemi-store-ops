@@ -2,3 +2,4 @@
 .env.*
 !.env.example
 config.runtime.php
+data/staff-login.php*

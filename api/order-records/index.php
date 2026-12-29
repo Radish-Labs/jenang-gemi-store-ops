@@ -28,10 +28,10 @@ try {
         $employeeId = jg_admin_current_employee_id();
         $employeeName = jg_admin_current_employee_name();
         if (!jg_admin_employee_can_remove_orders($employeeId)) {
-            jg_store_ops_order_records_fail('Only branch-vincent can repair completed order history.', 403);
+            jg_store_ops_order_records_fail('Your account may not repair the order history.', 403);
         }
         if (!jg_admin_verify_employee_passcode($employeeId, (string) ($payload['passcode'] ?? ''))) {
-            jg_store_ops_order_records_fail('Branch Login passcode is incorrect.', 403);
+            jg_store_ops_order_records_fail('That password is not right.', 403);
         }
 
         $orderId = trim((string) ($payload['order_id'] ?? $payload['order'] ?? ''));

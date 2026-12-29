@@ -164,7 +164,16 @@ function jg_store_ops_account_menu(array $employee, string $rootPrefix): void
                     <?php echo jg_store_ops_shell_svg('logout'); ?>
                     Log out
                 </a>
+                <?php $person = JgStaffPass::person(); ?>
+                <?php if ($person !== null): ?>
+                    <p class="admin-account-note"><span>This device stays signed in until</span> <span data-no-i18n><?php echo (new DateTime('@' . $person['until']))->setTimezone(new DateTimeZone('Asia/Jakarta'))->format('d/m/Y'); ?></span></p>
+                    <a class="admin-ghost-btn" href="<?php echo htmlspecialchars(jg_admin_accounts_address(), ENT_QUOTES, 'UTF-8'); ?>">
+                        <?php echo jg_store_ops_shell_svg('team'); ?>
+                        <?php echo $person['master'] || isset($person['access']['team']) ? 'Team accounts' : 'My account'; ?>
+                    </a>
+                <?php else: ?>
                 <p class="admin-account-note"><span class="admin-account-note-switch">Then choose any account to sign in.</span> This device stays signed in for 30 days until you log out.</p>
+                <?php endif; ?>
                 <?php if (!empty($employee['can_manage'])): ?>
                     <button type="button" class="admin-ghost-btn" data-open-team>
                         <?php echo jg_store_ops_shell_svg('team'); ?>

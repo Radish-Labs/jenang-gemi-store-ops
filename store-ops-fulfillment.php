@@ -232,8 +232,11 @@ function jg_store_ops_fulfillment_is_stale(?array $row): bool
     return $timestamp === false || $timestamp < time() - JG_STORE_OPS_CLAIM_STALE_SECONDS;
 }
 
+/** Whether somebody may take over an order that somebody else is packing. */
 function jg_store_ops_fulfillment_is_admin_employee(string $employeeId): bool
 {
+    $person = class_exists('JgStaffPass', false) ? JgStaffPass::person() : null;
+    if ($person !== null && $person['employee'] === $employeeId) return $person['lead'];
     return in_array(strtolower(trim($employeeId)), ['admin', 'shared-admin'], true);
 }
 
@@ -886,7 +889,7 @@ function jg_store_ops_fulfillment_remove_from_listed(
             $employeeId,
             $employeeName,
             [
-                'message' => 'Removed from listed orders after Branch Login confirmation.' . $stockMessage,
+                'message' => 'Removed from listed orders after the password was confirmed.' . $stockMessage,
                 'stock_action' => $stockAction,
                 'stock_deducted_now' => $stockDeductedNow,
                 'sku_mappings' => $skuMappings,

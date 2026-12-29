@@ -70,19 +70,18 @@ $orderRecordsJsVersion = (string) @filemtime(dirname(__DIR__) . '/order-records.
                 <?php if (jg_admin_employee_can_remove_orders(jg_admin_current_employee_id())): ?>
                     <section class="admin-order-records-repair-panel" aria-labelledby="order-records-repair-title">
                         <div>
-                            <span>Branch-only recovery</span>
+                            <span>Needs your password</span>
                             <h2 id="order-records-repair-title">Repair missing completed history</h2>
                             <p>Available only when Store Ops or API Ingest proves the order was already completed. This does not change stock, marketplace status, or the Listed queue.</p>
                         </div>
                         <form data-order-records-repair-form>
-                            <input type="text" name="username" autocomplete="username" value="branch-vincent" hidden>
                             <label>
                                 <span>Order ID</span>
                                 <input type="text" name="order_id" maxlength="160" placeholder="Exact Order ID" autocomplete="off" required data-order-records-repair-order>
                             </label>
                             <label>
-                                <span>Branch Login passcode</span>
-                                <input type="password" name="passcode" placeholder="Passcode" autocomplete="current-password" required data-order-records-repair-passcode>
+                                <span>Your password</span>
+                                <input name="passcode" placeholder="Password" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore style="-webkit-text-security:disc" required data-order-records-repair-passcode>
                             </label>
                             <button type="submit" class="admin-primary-btn" data-order-records-repair-submit>Restore history only</button>
                         </form>
