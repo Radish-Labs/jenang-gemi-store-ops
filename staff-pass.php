@@ -128,9 +128,25 @@ final class JgStaffPass
             'employee' => (string) ($person['employee'] ?? $person['id'] ?? ''),
             'name' => (string) ($person['name'] ?? ''),
             'master' => ($person['master'] ?? false) === true,
+            'admin' => ($person['admin'] ?? false) === true,
             'lead' => ($person['lead'] ?? false) === true,
             'apps' => array_values(array_filter((array) ($person['apps'] ?? []), 'is_string')),
+            'access' => array_filter((array) ($person['access'] ?? []), 'is_string'),
         ];
+    }
+
+    /** Whether one level is enough where another one is asked for. */
+    public static function reaches(string $has, string $need): bool
+    {
+        $height = ['' => 0, 'read' => 1, 'pack' => 1, 'write' => 2, 'edit' => 3, 'publish' => 3, 'lead' => 3, 'manage' => 4];
+        return $has !== '' && isset($height[$has], $height[$need]) && $height[$has] >= $height[$need];
+    }
+
+    /** Whether the person who is here may do something in one area. Master and Admins may do everything. */
+    public static function may(string $area, string $level): bool
+    {
+        $person = self::person();
+        return $person !== null && ($person['master'] || $person['admin'] || self::reaches($person['access'][$area] ?? '', $level));
     }
 
     /** What a pass says, if Executive signed it. */
