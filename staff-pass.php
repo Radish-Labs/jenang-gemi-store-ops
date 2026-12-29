@@ -142,7 +142,7 @@ final class JgStaffPass
         return $has !== '' && isset($height[$has], $height[$need]) && $height[$has] >= $height[$need];
     }
 
-    /** Whether the person who is here may do something in one area. For Masters and Admins, Executive fills in all levels. */
+    /** Whether the person who is here may do something in one area. For Masters, Executive fills in all levels. */
     public static function may(string $area, string $level): bool
     {
         $person = self::person();
@@ -249,7 +249,7 @@ final class JgStaffPass
 
     /**
      * For an address that another server calls: how far the pass that came with the request reaches in one area.
-     * 'manage' for Executive itself, Masters and Admins, the person's level for everybody else, '' for nobody.
+     * 'manage' for Executive itself and for Masters, the person's level for everybody else, '' for nobody.
      */
     public static function caller(string $pass, string $area): string
     {
@@ -258,7 +258,7 @@ final class JgStaffPass
         if ($claims === null || $claims['app'] !== self::$config['app'] || $claims['exp'] <= self::now()) return '';
         if (($claims['kind'] ?? '') === 'machine') return 'manage';
         if (($claims['kind'] ?? '') !== 'person' || isset(self::memory()['ended'][$claims['sid']])) return '';
-        $level = static fn (array $person): string => $person['master'] || $person['admin'] ? 'manage' : ($person['access'][$area] ?? '');
+        $level = static fn (array $person): string => $person['master'] ? 'manage' : ($person['access'][$area] ?? '');
         $seen = self::memory()['callers'][$claims['sid']] ?? null;
         if (!is_array($seen) || $seen[0] + self::$config['fresh'] <= self::now() || $seen[0] > self::now()) {
             $answer = self::ask(['op' => 'check', 'pass' => $pass]);
