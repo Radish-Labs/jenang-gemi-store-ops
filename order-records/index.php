@@ -75,14 +75,13 @@ $orderRecordsJsVersion = (string) @filemtime(dirname(__DIR__) . '/order-records.
                             <p>Available only when Store Ops or API Ingest proves the order was already completed. This does not change stock, marketplace status, or the Listed queue.</p>
                         </div>
                         <form data-order-records-repair-form>
-                            <input type="text" name="username" autocomplete="username" value="<?php echo jg_admin_personal_accounts() ? 'Master' : 'branch-vincent'; ?>" hidden>
                             <label>
                                 <span>Order ID</span>
                                 <input type="text" name="order_id" maxlength="160" placeholder="Exact Order ID" autocomplete="off" required data-order-records-repair-order>
                             </label>
                             <label>
                                 <span>Master passcode</span>
-                                <input type="password" name="passcode" placeholder="Passcode" autocomplete="current-password" required data-order-records-repair-passcode>
+                                <input name="passcode" placeholder="Passcode" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore style="-webkit-text-security:disc" required data-order-records-repair-passcode>
                             </label>
                             <button type="submit" class="admin-primary-btn" data-order-records-repair-submit>Restore history only</button>
                         </form>

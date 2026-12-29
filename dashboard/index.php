@@ -214,7 +214,6 @@ $currentEmployeeInitial = strtoupper(substr(trim($currentEmployeeName), 0, 1)) ?
             <div class="admin-modal-shell admin-remove-order-modal" data-remove-order-modal hidden>
                 <div class="admin-modal-backdrop" data-close-remove-order></div>
                 <form class="admin-modal-card admin-remove-order-card" data-remove-order-form role="dialog" aria-modal="true" aria-labelledby="remove-order-title">
-                    <input type="text" name="username" autocomplete="username" value="<?php echo jg_admin_personal_accounts() ? 'Master' : 'branch-vincent'; ?>" hidden>
                     <div class="admin-modal-head">
                         <div>
                             <span class="admin-panel-kicker">Master only</span>
@@ -251,7 +250,7 @@ $currentEmployeeInitial = strtoupper(substr(trim($currentEmployeeName), 0, 1)) ?
                     </section>
                     <label class="admin-reprint-field">
                         <span>Master passcode</span>
-                        <input class="admin-settings-input" name="passcode" type="password" autocomplete="current-password" maxlength="128" required>
+                        <input class="admin-settings-input" name="passcode" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore style="-webkit-text-security:disc" maxlength="128" required>
                     </label>
                     <p class="admin-form-error" data-remove-order-error hidden></p>
                     <div class="admin-modal-actions">

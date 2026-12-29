@@ -71,7 +71,8 @@ $dashboard = (string) file_get_contents(dirname(__DIR__) . '/dashboard/index.php
 order_removal_expect(
     str_contains($dashboard, 'data-unclaim-order')
     && strpos($dashboard, 'data-unclaim-order') < strpos($dashboard, 'data-remove-order')
-    && str_contains($dashboard, 'name="passcode" type="password"')
+    && str_contains($dashboard, 'name="passcode" type="text" autocomplete="off"')
+    && str_contains($dashboard, '-webkit-text-security:disc')
     && str_contains($dashboard, 'data-remove-order-stock-audit')
     && str_contains($dashboard, 'data-remove-sku-mapping')
     && str_contains($dashboard, 'data-remove-sku-mapping-list')
