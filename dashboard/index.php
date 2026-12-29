@@ -216,7 +216,7 @@ $currentEmployeeInitial = strtoupper(substr(trim($currentEmployeeName), 0, 1)) ?
                 <form class="admin-modal-card admin-remove-order-card" data-remove-order-form role="dialog" aria-modal="true" aria-labelledby="remove-order-title">
                     <div class="admin-modal-head">
                         <div>
-                            <span class="admin-panel-kicker">Master only</span>
+                            <span class="admin-panel-kicker">Needs your password</span>
                             <h3 id="remove-order-title">Remove listed order</h3>
                         </div>
                         <button type="button" class="admin-ghost-btn" data-close-remove-order>Close</button>
@@ -249,7 +249,7 @@ $currentEmployeeInitial = strtoupper(substr(trim($currentEmployeeName), 0, 1)) ?
                         <datalist id="remove-order-live-skus" data-remove-sku-options></datalist>
                     </section>
                     <label class="admin-reprint-field">
-                        <span>Master passcode</span>
+                        <span>Your password</span>
                         <input class="admin-settings-input" name="passcode" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore style="-webkit-text-security:disc" maxlength="128" required>
                     </label>
                     <p class="admin-form-error" data-remove-order-error hidden></p>

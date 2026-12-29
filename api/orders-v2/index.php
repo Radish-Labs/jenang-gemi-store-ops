@@ -1393,10 +1393,10 @@ if ($method === 'POST') {
 
         if ($action === 'remove_order') {
             if (!jg_admin_employee_can_remove_orders($employeeId)) {
-                jg_store_ops_orders_fail('Only the Master account can remove listed orders.', 403);
+                jg_store_ops_orders_fail('Your account may not remove orders.', 403);
             }
             if (!jg_admin_verify_employee_passcode($employeeId, (string) ($payload['passcode'] ?? ''))) {
-                jg_store_ops_orders_fail('That is not the Master passcode.', 403);
+                jg_store_ops_orders_fail('That password is not right.', 403);
             }
             $stockAction = strtolower(trim((string) ($payload['stock_action'] ?? '')));
             if (!in_array($stockAction, ['deduct', 'keep'], true)) {
@@ -1427,7 +1427,7 @@ if ($method === 'POST') {
             if ($key['source_platform'] === 'whatsapp') {
                 if ($stockAction === 'keep') {
                     jg_store_ops_whatsapp_cancel_unclaimed($pdo, $key['order_id'], [
-                        'message' => 'Removed from listed orders after the Master passcode was confirmed. Shared inventory was left unchanged.',
+                        'message' => 'Removed from listed orders after the password was confirmed. Shared inventory was left unchanged.',
                         'stock_action' => 'keep',
                         'stock_deducted_now' => false,
                     ], $employeeId, $employeeName);

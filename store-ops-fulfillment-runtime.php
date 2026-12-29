@@ -889,7 +889,7 @@ function jg_store_ops_fulfillment_remove_from_listed(
             $employeeId,
             $employeeName,
             [
-                'message' => 'Removed from listed orders after the Master passcode was confirmed.' . $stockMessage,
+                'message' => 'Removed from listed orders after the password was confirmed.' . $stockMessage,
                 'stock_action' => $stockAction,
                 'stock_deducted_now' => $stockDeductedNow,
                 'sku_mappings' => $skuMappings,

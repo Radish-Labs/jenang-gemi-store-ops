@@ -325,7 +325,7 @@
     'Demo complete': 'Demo selesai',
 
     // ---------------------------------------------- remove listed order
-    'Master only': 'Khusus Master',
+    'Needs your password': 'Perlu kata sandi kamu',
     'Remove listed order': 'Hapus pesanan terdaftar',
     'from listed orders.': 'dari pesanan terdaftar.',
     'Checking the shared stock ledger…': 'Mengecek buku stok bersama…',
@@ -339,10 +339,10 @@
     'Review the resolved SKUs below. You can replace any incorrect tag mapping.': 'Periksa SKU hasil pencocokan di bawah. Anda bisa mengganti pemetaan tag yang salah.',
     'Type or select a live SKU': 'Ketik atau pilih SKU aktif',
     'Subtract from SKU': 'Kurangi dari SKU',
-    'Master passcode': 'Kode sandi Master',
-    'That is not the Master passcode.': 'Itu bukan kode sandi Master.',
-    'Only the Master account can remove listed orders.': 'Hanya akun Master yang bisa menghapus pesanan terdaftar.',
-    'Only the Master account can repair completed order history.': 'Hanya akun Master yang bisa memperbaiki riwayat pesanan selesai.',
+    'Your password': 'Kata sandi kamu',
+    'That password is not right.': 'Kata sandi itu salah.',
+    'Your account may not remove orders.': 'Akun kamu tidak bisa menghapus pesanan.',
+    'Your account may not repair the order history.': 'Akun kamu tidak bisa memperbaiki riwayat pesanan.',
     'Remove order': 'Hapus pesanan',
     'Stock has not been deducted. Choose below whether this order should reduce inventory.': 'Stok belum dikurangi. Pilih di bawah apakah pesanan ini perlu mengurangi inventaris.',
     'Unable to audit order stock.': 'Gagal mengecek stok pesanan.',
@@ -353,8 +353,8 @@
     'Shared inventory was already deducted, so no second deduction was made.': 'Inventaris bersama sudah dikurangi sebelumnya, jadi tidak dikurangi dua kali.',
     'Shared inventory was left unchanged.': 'Inventaris bersama tidak diubah.',
     'Removed from listed orders after Branch Login confirmation.': 'Dihapus dari pesanan terdaftar setelah konfirmasi Branch Login.',
-    'Removed from listed orders after the Master passcode was confirmed.': 'Dihapus dari pesanan terdaftar setelah kode sandi Master dikonfirmasi.',
-    'Removed from listed orders after the Master passcode was confirmed. Shared inventory was left unchanged.': 'Dihapus dari pesanan terdaftar setelah kode sandi Master dikonfirmasi. Inventaris bersama tidak diubah.',
+    'Removed from listed orders after the password was confirmed.': 'Dihapus dari pesanan terdaftar setelah kata sandi dikonfirmasi.',
+    'Removed from listed orders after the password was confirmed. Shared inventory was left unchanged.': 'Dihapus dari pesanan terdaftar setelah kata sandi dikonfirmasi. Inventaris bersama tidak diubah.',
     'Removed from listed orders after Branch Login confirmation. Shared inventory was left unchanged.': 'Dihapus dari pesanan terdaftar setelah konfirmasi Branch Login. Inventaris bersama tidak diubah.',
 
     // --------------------------------------------------- reprint a label
@@ -906,7 +906,7 @@
     'Waiting for delivery confirmation': 'Menunggu konfirmasi pengiriman',
     'Not yet': 'Belum',
     'Loading records.': 'Memuat riwayat.',
-    'Enter the exact Order ID and the Master passcode.': 'Masukkan ID pesanan lengkap dan kode sandi Master.',
+    'Enter the exact Order ID and your password.': 'Masukkan ID pesanan lengkap dan kata sandi kamu.',
     'Verifying completion…': 'Memverifikasi status selesai…',
     'Completed history restored without changing stock.': 'Riwayat selesai dipulihkan tanpa mengubah stok.',
     'Unable to repair completed history.': 'Gagal memperbaiki riwayat selesai.',

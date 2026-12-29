@@ -311,12 +311,15 @@ function jg_admin_password_matches(string $password, string $storedHash): bool
     return hash_equals($stored, $candidate);
 }
 
+/** Removing orders and repairing the history is a permission on the accounts page. In the old login it is one fixed person. */
 function jg_admin_employee_can_remove_orders(string $employeeId): bool
 {
+    $person = JgStaffPass::person();
+    if ($person !== null || jg_admin_personal_accounts()) return $person !== null && $person['employee'] === $employeeId && JgStaffPass::may('store-remove', 'allow');
     return strtolower(trim($employeeId)) === 'branch-vincent';
 }
 
-/** Asked for once more before an order is removed. With personal accounts it is the Master passcode. */
+/** Asked for once more before an order is removed. With personal accounts it is the own password. */
 function jg_admin_verify_employee_passcode(string $employeeId, string $passcode): bool
 {
     if (jg_admin_personal_accounts()) {

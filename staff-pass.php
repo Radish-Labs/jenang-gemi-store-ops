@@ -138,15 +138,15 @@ final class JgStaffPass
     /** Whether one level is enough where another one is asked for. */
     public static function reaches(string $has, string $need): bool
     {
-        $height = ['' => 0, 'read' => 1, 'pack' => 1, 'write' => 2, 'edit' => 3, 'publish' => 3, 'lead' => 3, 'manage' => 4];
+        $height = ['' => 0, 'allow' => 1, 'read' => 1, 'pack' => 1, 'write' => 2, 'edit' => 3, 'publish' => 3, 'lead' => 3, 'manage' => 4];
         return $has !== '' && isset($height[$has], $height[$need]) && $height[$has] >= $height[$need];
     }
 
-    /** Whether the person who is here may do something in one area. Master and Admins may do everything. */
+    /** Whether the person who is here may do something in one area. For Masters and Admins, Executive fills in all levels. */
     public static function may(string $area, string $level): bool
     {
         $person = self::person();
-        return $person !== null && ($person['master'] || $person['admin'] || self::reaches($person['access'][$area] ?? '', $level));
+        return $person !== null && ($person['master'] || self::reaches($person['access'][$area] ?? '', $level));
     }
 
     /** What a pass says, if Executive signed it. */
@@ -239,7 +239,7 @@ final class JgStaffPass
         exit;
     }
 
-    /** Asks for the Master passcode once more before a sensitive step. 'yes', 'no', 'wait' or 'unreachable'. */
+    /** Asks somebody for the own password once more before a sensitive step. 'yes', 'no', 'wait' or 'unreachable'. */
     public static function confirm(string $passcode): string
     {
         $answer = self::ask(['op' => 'confirm', 'pass' => (string) ($_COOKIE[self::cookieName('jg_staff')] ?? ''), 'passcode' => $passcode], true);
@@ -249,7 +249,7 @@ final class JgStaffPass
 
     /**
      * For an address that another server calls: how far the pass that came with the request reaches in one area.
-     * 'manage' for Executive itself, the Master and Admins, the person's level for everybody else, '' for nobody.
+     * 'manage' for Executive itself, Masters and Admins, the person's level for everybody else, '' for nobody.
      */
     public static function caller(string $pass, string $area): string
     {

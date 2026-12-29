@@ -187,9 +187,10 @@
     const status = String(order?.fulfillmentStatus || order?.fulfillment_status || order?.status || '').trim().toUpperCase();
     return claimant !== '' && employeeId !== '' && claimant === employeeId && status !== 'FULFILLED';
   };
-  const canCurrentEmployeeRemove = (currentEmployeeId) => String(currentEmployeeId || '').trim().toLowerCase() === 'branch-vincent';
-  const canOpenOrderContextMenu = (order, currentEmployeeId) => canCurrentEmployeeUnclaim(order, currentEmployeeId)
-    || canCurrentEmployeeRemove(currentEmployeeId);
+  // The server knows who may remove orders: it is a permission on the accounts page. In the old login it is one fixed person.
+  const canCurrentEmployeeRemove = (currentEmployeeId, allowed = String(currentEmployeeId || '').trim().toLowerCase() === 'branch-vincent') => allowed;
+  const canOpenOrderContextMenu = (order, currentEmployeeId, mayRemove) => canCurrentEmployeeUnclaim(order, currentEmployeeId)
+    || canCurrentEmployeeRemove(currentEmployeeId, mayRemove);
   const previewActionState = (order, context = {}) => {
     const platform = String(order?.platform || '').trim().toLowerCase();
     const pausedUnarranged = Boolean(context.automaticArrangementPaused)
@@ -3077,9 +3078,9 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const openOrderContextMenu = (order, clientX, clientY) => {
-    if (!orderContextMenu || !orderPresentation.canOpenOrderContextMenu(order, currentEmployee.id)) return;
+    if (!orderContextMenu || !orderPresentation.canOpenOrderContextMenu(order, currentEmployee.id, Boolean(removeOrderModal))) return;
     const canUnclaim = orderPresentation.canCurrentEmployeeUnclaim(order, currentEmployee.id);
-    const canRemove = orderPresentation.canCurrentEmployeeRemove(currentEmployee.id);
+    const canRemove = orderPresentation.canCurrentEmployeeRemove(currentEmployee.id, Boolean(removeOrderModal));
     orderContextMenu.dataset.orderId = order.id;
     orderContextMenu.hidden = false;
     if (unclaimOrderButton instanceof HTMLButtonElement) {
@@ -3236,7 +3237,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const openRemoveOrderModal = (orderId) => {
-    if (!removeOrderModal || !orderPresentation.canCurrentEmployeeRemove(currentEmployee.id)) return;
+    if (!removeOrderModal || !orderPresentation.canCurrentEmployeeRemove(currentEmployee.id, Boolean(removeOrderModal))) return;
     const order = state.orders.find((item) => item.id === orderId && item.fulfillmentStatus !== 'FULFILLED');
     if (!order) return;
     removeOrderModal.dataset.orderId = order.id;
@@ -3265,7 +3266,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const passcode = passcodeField instanceof HTMLInputElement ? passcodeField.value : '';
     const stockActionField = removeOrderForm?.querySelector('input[name="stock_action"]:checked');
     const stockAction = stockActionField instanceof HTMLInputElement ? stockActionField.value : '';
-    if (!order || !passcode || !['deduct', 'keep'].includes(stockAction) || !orderPresentation.canCurrentEmployeeRemove(currentEmployee.id)) return;
+    if (!order || !passcode || !['deduct', 'keep'].includes(stockAction) || !orderPresentation.canCurrentEmployeeRemove(currentEmployee.id, Boolean(removeOrderModal))) return;
     const catalogBySku = removeOrderCatalogBySku();
     const mappingsByIndex = new Map();
     if (stockAction === 'deduct') {
@@ -3411,7 +3412,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const card = target?.closest('.admin-order-card[data-order-id]');
     if (!(card instanceof HTMLElement)) return;
     const order = state.orders.find((item) => item.id === card.dataset.orderId);
-    if (!orderPresentation.canOpenOrderContextMenu(order, currentEmployee.id)) {
+    if (!orderPresentation.canOpenOrderContextMenu(order, currentEmployee.id, Boolean(removeOrderModal))) {
       closeOrderContextMenu();
       return;
     }
