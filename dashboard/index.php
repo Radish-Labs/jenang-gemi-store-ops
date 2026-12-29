@@ -214,10 +214,10 @@ $currentEmployeeInitial = strtoupper(substr(trim($currentEmployeeName), 0, 1)) ?
             <div class="admin-modal-shell admin-remove-order-modal" data-remove-order-modal hidden>
                 <div class="admin-modal-backdrop" data-close-remove-order></div>
                 <form class="admin-modal-card admin-remove-order-card" data-remove-order-form role="dialog" aria-modal="true" aria-labelledby="remove-order-title">
-                    <input type="text" name="username" autocomplete="username" value="branch-vincent" hidden>
+                    <input type="text" name="username" autocomplete="username" value="<?php echo jg_admin_personal_accounts() ? 'Master' : 'branch-vincent'; ?>" hidden>
                     <div class="admin-modal-head">
                         <div>
-                            <span class="admin-panel-kicker">Branch authorization</span>
+                            <span class="admin-panel-kicker">Master only</span>
                             <h3 id="remove-order-title">Remove listed order</h3>
                         </div>
                         <button type="button" class="admin-ghost-btn" data-close-remove-order>Close</button>
@@ -250,7 +250,7 @@ $currentEmployeeInitial = strtoupper(substr(trim($currentEmployeeName), 0, 1)) ?
                         <datalist id="remove-order-live-skus" data-remove-sku-options></datalist>
                     </section>
                     <label class="admin-reprint-field">
-                        <span>Branch Login passcode</span>
+                        <span>Master passcode</span>
                         <input class="admin-settings-input" name="passcode" type="password" autocomplete="current-password" maxlength="128" required>
                     </label>
                     <p class="admin-form-error" data-remove-order-error hidden></p>

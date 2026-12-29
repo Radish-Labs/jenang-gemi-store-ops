@@ -352,7 +352,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const repairHistory = async () => {
     const orderId = refs.repairOrder instanceof HTMLInputElement ? refs.repairOrder.value.trim() : '';
     const passcode = refs.repairPasscode instanceof HTMLInputElement ? refs.repairPasscode.value : '';
-    if (!orderId || !passcode) throw new Error('Enter the exact Order ID and Branch Login passcode.');
+    if (!orderId || !passcode) throw new Error('Enter the exact Order ID and the Master passcode.');
     if (!window.confirm(`Restore ${orderId} to completed Order Records only? Stock, marketplace status, and Listed will not change.`)) return null;
 
     const response = await fetch(endpoint, {
